@@ -84,13 +84,21 @@ def test_sync_with_bearer_and_cookie_and_records_delta(client: TestClient) -> No
     assert len(data["members"]) == 240
     assert len(data["milestones"]) >= 8
     assert len(data["stories"]) >= 6
-    assert data["stats"]["falecido"] == 12
+    assert data["stats"]["falecido"] == 13
+    assert data["stats"]["identificados"] >= 236
 
     by_num = {m["num"]: m for m in data["members"]}
     assert by_num["87/026"]["status"] == "civil"
     assert "in memoriam" not in by_num["87/026"]["posto_atual"].lower()
     assert by_num["87/004"]["apelido"] == "Lalão"
     assert by_num["87/001"]["apelido"] == "Rato"
+    assert by_num["87/005"]["nome"] == "Alexandre dos Anjos"
+    assert by_num["87/055"]["nome"] == "Ricardo Augusto Tavares Santos"
+    assert by_num["87/055"]["foto_url"] == ""
+    assert by_num["87/055"]["linkedin"] == ""
+    assert by_num["87/150"]["status"] == "falecido"
+    assert by_num["87/036"]["apelido"] == "bananinha"
+    assert by_num["87/041"]["apelido"] == "Ameba"
 
     # Verifica gravação do evento na tabela sync_events
     with get_connection() as conn:
