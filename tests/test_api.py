@@ -99,6 +99,11 @@ def test_sync_with_bearer_and_cookie_and_records_delta(client: TestClient) -> No
     assert by_num["87/150"]["status"] == "falecido"
     assert by_num["87/036"]["apelido"] == "bananinha"
     assert by_num["87/041"]["apelido"] == "Ameba"
+    assert by_num["87/098"]["nome"] == "Dirceu Macedo Vianna"
+    assert by_num["87/098"]["foto_url"] == ""
+    assert "policial" not in by_num["87/098"]["posto_atual"].lower()
+    assert by_num["87/147"]["nome"] == "Luciano Tavessia"
+    assert by_num["90/187"]["status"] == "falecido"
 
     # Verifica gravação do evento na tabela sync_events
     with get_connection() as conn:
