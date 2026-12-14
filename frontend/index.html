@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1e36">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>BQ87 — 40 Anos | Cavaleiros do Ar</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <!-- TELA DE ACESSO RESTRITO POR PIN -->
+  <section id="pinGate" class="pin-gate">
+    <div class="pin-card">
+      <img src="/assets/icons/bolacha.jpg" alt="Bolacha Oficial BQ87" class="pin-bolacha">
+      <h1 class="pin-title">SENTA A PÚA • BQ87</h1>
+      <p class="pin-subtitle">
+        Acesso exclusivo da Turma EPCAR 1987 / AFA Pégasus 90.<br>
+        Informe o PIN da turma para abrir a Revista e o Almanaque.
+      </p>
+      <form id="pinForm" class="pin-form">
+        <input
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          autocomplete="current-password"
+          class="pin-input"
+          placeholder="PIN da Turma"
+          required
+        >
+        <div id="pinError" class="pin-error"></div>
+        <button type="submit" class="btn-primary">Entrar na Turma</button>
+      </form>
+      <p class="pin-hint">App Offline-First • Dados preservados localmente após o primeiro acesso.</p>
+    </div>
+  </section>
+
+  <!-- SHELL PRINCIPAL DO APP -->
+  <div id="appShell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <img src="/assets/icons/bolacha.jpg" alt="BQ87" class="brand-logo">
+          <div>
+            <div class="brand-title">SENTA A PÚA • BQ87 40 ANOS</div>
+            <div class="brand-meta">
+              <span id="netStatus" class="status-pill">Online</span>
+              <span id="syncInfo">Sincronizando...</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="installBtn" class="btn-secondary hidden" type="button">Instalar App</button>
+          <button id="syncBtn" class="btn-secondary" type="button">Sincronizar</button>
+          <button id="printBtn" class="btn-secondary" type="button">Imprimir / PDF</button>
+          <button id="logoutBtn" class="btn-secondary" type="button">Sair</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegação principal">
+        <button class="nav-tab active" data-tab="tab-revista" type="button">Revista 40 Anos</button>
+        <button class="nav-tab" data-tab="tab-almanaque" type="button">Almanaque (240)</button>
+        <button class="nav-tab" data-tab="tab-encontros" type="button">Encontros &amp; Crônicas</button>
+        <button class="nav-tab" data-tab="tab-memorial" type="button">In Memoriam</button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+
+      <!-- =====================================
+           ABA 1: REVISTA 40 ANOS
+           ===================================== -->
+      <section id="tab-revista" class="tab-panel active">
+        <article class="section-card hero-cover">
+          <div class="hero-kicker">MINISTÉRIO DA AERONÁUTICA • EPCAR</div>
+          <div class="hero-place">ESCOLA PREPARATÓRIA DE CADETES DO AR • BARBACENA (MG)</div>
+          <img src="/assets/icons/bolacha.jpg" alt="Bolacha Oficial Cavaleiros do Ar" class="hero-bolacha">
+          <h1 class="hero-title">SENTA A PÚA!</h1>
+          <div class="hero-subtitle">Cavaleiros do Ar • Turma Pégasus</div>
+          <div class="hero-badge">EDIÇÃO HISTÓRICA DE 40 ANOS (1987 • 2027)</div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>O Voo de Quatro Décadas</h2>
+            <span class="section-tag">EDITORIAL 1987–2027</span>
+          </div>
+          <p class="section-subtitle">Barbacena, 16 de março de 1987: o dia em que o sonho de voar uniu nossas vidas para sempre.</p>
+          <div class="two-col">
+            <p>
+              Passaram-se quatro décadas desde a manhã em que jovens rapazes de todo o Brasil cruzaram os portões da histórica EPCAR, em Barbacena. A disciplina da caserna, as alvoradas no inverno mineiro e as marchas nos trilhos moldaram aviadores, engenheiros, magistrados, médicos e líderes empresariais unidos por uma irmandade inquebrável.
+            </p>
+            <p>
+              Em 1990, alçamos voo para a Academia da Força Aérea formando a lendária Turma Pégasus. Este aplicativo reúne a nossa memória viva para que cada integrante da turma carregue no bolso a história, os contatos, os apelidos de caserna e a homenagem aos que voam nos céus eternos.
+            </p>
+          </div>
+          <div class="quote-banner">
+            “Raça e garra, vibrando em tuas asas! Bravos, fiéis, cavalgam os corcéis... Pégasus Vincis! Brasil!”
+          </div>
+          <div class="photo-frame">
+            <img src="/assets/media/frame_20m57s.jpg" alt="Marcha nos trilhos Barbacena 1987" data-lightbox="/assets/media/frame_20m57s.jpg" data-caption="Marcha de campanha e bivaque ao longo da ferrovia de Barbacena (1987)">
+            <div class="photo-caption">Marcha de campanha e bivaque ao longo da ferrovia de Barbacena (1987) • Acervo Histórico Turma 87.</div>
+          </div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Relíquias de Caserna</h2>
+            <span class="section-tag">REGISTROS DE 1987</span>
+          </div>
+          <div class="two-col">
+            <div class="photo-frame" style="margin-top:0;">
+              <img src="/assets/media/frame_06m19s.jpg" alt="Cartões de Pré-Cadete 1987" data-lightbox="/assets/media/frame_06m19s.jpg" data-caption="Cartões oficiais de apresentação dos Alunos (1987)">
+              <div class="photo-caption">Cartões de Pré-Cadete: Gumercindo Carvalho (87/088), Eder Santaroni (87/033) e Antonio Ferreira (87/141).</div>
+            </div>
+            <div class="photo-frame" style="margin-top:0;">
+              <img src="/assets/media/frame_26m36s.jpg" alt="Parapeito em Barbacena" data-lightbox="/assets/media/frame_26m36s.jpg" data-caption="Vibração no parapeito do esquadrão em Barbacena">
+              <div class="photo-caption">Vibração no parapeito do esquadrão em Barbacena • Registro VHS recuperado do acervo dos 30 Anos.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Radiografia dos 40 Anos</h2>
+            <span class="section-tag">ESTATÍSTICAS DINÂMICAS</span>
+          </div>
+          <div id="kpiGrid" class="kpi-grid"></div>
+          <h3 style="font-family:'Cinzel',serif; color:var(--fab-gold); font-size:1.05rem; margin-bottom:6px;">
+            Presença e Missões Internacionais
+          </h3>
+          <div class="world-tags">
+            <span class="world-tag">🇬🇧 Londres: Cel. Av. Nascimento / Fabiano Carvalho</span>
+            <span class="world-tag">🇺🇸 Washington: Cel. Av. Illa / Guerra / Guedes</span>
+            <span class="world-tag">🇿🇦 Pretória: Cel. Eng. Lester (Projeto A-Darter)</span>
+            <span class="world-tag">🇮🇹 Milão: Maj-Brig Mioni</span>
+            <span class="world-tag">🇩🇪 Munique: Cel. Av. Barros</span>
+            <span class="world-tag">🇫🇷 Vale do Loire: Chef Roberto Ortiz</span>
+            <span class="world-tag">🇪🇸 Barcelona: Diez</span>
+            <span class="world-tag">🇨🇳 Pequim: Támez</span>
+          </div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Asas que Conquistaram o Mundo</h2>
+            <span class="section-tag">TRAJETÓRIAS EM DESTAQUE</span>
+          </div>
+          <div class="bio-grid">
+            <div class="bio-card">
+              <div class="bio-top">
+                <img src="/assets/media/87_027_lester_abreu_faria.jpg" alt="Lester" class="bio-avatar">
+                <div>
+                  <span class="bio-badge">TECNOLOGIA &amp; DEFESA</span>
+                  <h3>Lester (87/027)</h3>
+                  <div class="bio-name">Cel. Eng. Lester de Abreu Faria</div>
+                </div>
+              </div>
+              <p class="bio-text">PhD pelo ITA, ex-Diretor-Geral do IEAv/DCTA e Gerente Técnico do míssil A-Darter na África do Sul. Conselheiro executivo em Deep Tech e Defesa.</p>
+            </div>
+
+            <div class="bio-card">
+              <div>
+                <span class="bio-badge">MAGISTRATURA</span>
+                <h3>Marx (87/016)</h3>
+                <div class="bio-name">Dr. Fábio Marx Saramago Pinheiro</div>
+              </div>
+              <p class="bio-text">Juiz de Direito Titular da Vara dos Juizados Especiais no TJBA, ex-juiz eleitoral e membro do Conselho Fiscal da AMAB.</p>
+            </div>
+
+            <div class="bio-card">
+              <div>
+                <span class="bio-badge">GESTÃO ESTRATÉGICA</span>
+                <h3>Pazos (87/028)</h3>
+                <div class="bio-name">Dr. Luiz Antonio Pazos de Morais</div>
+              </div>
+              <p class="bio-text">Especialista sênior do BNDES, Mestre em Administração Pública (FGV) e pós-graduado pela Escola Superior de Guerra (ESG).</p>
+            </div>
+
+            <div class="bio-card">
+              <div>
+                <span class="bio-badge">MEDICINA DE EXCELÊNCIA</span>
+                <h3>Baisch (87/105)</h3>
+                <div class="bio-name">Dr. Mauricio Beskow Baisch</div>
+              </div>
+              <p class="bio-text">Cirurgião Plástico formado pela FMUSP com residência no Hospital das Clínicas e membro titular da SBCP.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =====================================
+           ABA 2: ALMANAQUE DOS 240 INTEGRANTES
+           ===================================== -->
+      <section id="tab-almanaque" class="tab-panel">
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Almanaque dos 40 Anos</h2>
+            <span class="section-tag">240 INTEGRANTES</span>
+          </div>
+
+          <div class="filters-bar">
+            <select id="filterOrigem" class="filter-control" aria-label="Filtrar por origem">
+              <option value="all">Todas Origens (BQ + PQD)</option>
+              <option value="BQ">Barbacena (BQ)</option>
+              <option value="PQD">AFA Direto (PQD)</option>
+            </select>
+
+            <select id="filterStatus" class="filter-control" aria-label="Filtrar por carreira">
+              <option value="all">Todas Carreiras</option>
+              <option value="militar">Oficiais / Forças Armadas</option>
+              <option value="civil">Civis</option>
+              <option value="exterior">Exterior</option>
+              <option value="falecido">In Memoriam</option>
+              <option value="favoritos">Meus Favoritos</option>
+            </select>
+
+            <select id="filterMeta" class="filter-control" aria-label="Filtrar por atributo">
+              <option value="all">Todos os Registros</option>
+              <option value="apelido">Com Apelido de Caserna</option>
+              <option value="foto">Com Retrato</option>
+              <option value="identificados">Identificados</option>
+              <option value="pendentes">Pendentes de Identificação</option>
+            </select>
+
+            <input
+              id="filterLocal"
+              list="localidadesList"
+              class="filter-control"
+              placeholder="Cidade ou país..."
+              aria-label="Filtrar por localidade"
+            >
+            <datalist id="localidadesList"></datalist>
+
+            <input
+              id="searchInput"
+              type="text"
+              class="filter-control"
+              placeholder="Buscar nº, nome, apelido, posto..."
+              aria-label="Busca livre no almanaque"
+            >
+
+            <button id="clearFiltersBtn" class="btn-secondary" type="button">Limpar</button>
+          </div>
+
+          <div class="roster-summary">
+            <span id="rosterCount">Carregando almanaque...</span>
+            <span id="favoritesCount">0 favoritos salvos</span>
+          </div>
+
+          <div id="membersGrid" class="members-grid"></div>
+        </article>
+      </section>
+
+      <!-- =====================================
+           ABA 3: ENCONTROS & CRÔNICAS
+           ===================================== -->
+      <section id="tab-encontros" class="tab-panel">
+        <div class="drive-banner">
+          <div>
+            <h3 style="font-family:'Cinzel',serif; color:var(--fab-gold); margin-bottom:4px;">
+              Acervo Completo &amp; Vídeo Histórico dos 30 Anos (2,15 GB)
+            </h3>
+            <p style="font-size:0.86rem; color:#cbd5e1;">
+              Assista ao vídeo integral do Gumae no Google Drive ou acesse a pasta compartilhada do projeto para conferir fotos e enviar novos arquivos.
+            </p>
+          </div>
+          <div class="drive-actions">
+            <a id="driveVideoLink" href="https://drive.google.com/file/d/1tPeBz09LqRVqyzZKTYaK0N8zVB0cG94q/view" target="_blank" rel="noopener" class="btn-primary">
+              Assistir Vídeo (2,15 GB)
+            </a>
+            <a id="driveFolderLink" href="https://drive.google.com/drive/folders/1wfEkVYicYGUfGpf0ElQ8oK3-jiBk31Xj" target="_blank" rel="noopener" class="btn-secondary">
+              Abrir Pasta BQ87 no Drive
+            </a>
+          </div>
+        </div>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Barbacena: Jubileu de Pérola (2017)</h2>
+            <span class="section-tag">30 ANOS DEPOIS</span>
+          </div>
+          <div class="photo-frame" style="margin-top:0;">
+            <img src="/assets/media/20171118_121306.jpg" alt="Foto Oficial 30 Anos na EPCAR" data-lightbox="/assets/media/20171118_121306.jpg" data-caption="Foto Oficial do Jubileu de Pérola (18/11/2017) em frente ao Pavilhão de Comando da EPCAR">
+            <div class="photo-caption">Foto Oficial do Jubileu de Pérola (18/11/2017): Esquadrão Cavaleiros do Ar reunido na EPCAR, Barbacena/MG.</div>
+          </div>
+          <div class="two-col" style="margin-top:16px;">
+            <div class="photo-frame" style="margin-top:0;">
+              <img src="/assets/media/IMG-20171118-WA0117.jpg" alt="Desfile no Pátio da Bandeira" data-lightbox="/assets/media/IMG-20171118-WA0117.jpg" data-caption="Desfile da Turma 87 no Pátio da Bandeira da EPCAR (18/11/2017)">
+              <div class="photo-caption">Formatura de Ex-Alunos (18/11/2017): desfile solene no Pátio da Bandeira.</div>
+            </div>
+            <div class="photo-frame" style="margin-top:0;">
+              <img src="/assets/media/IMG-20171118-WA0120.jpg" alt="Reencontro nos Alojamentos" data-lightbox="/assets/media/IMG-20171118-WA0120.jpg" data-caption="Reencontro dos veteranos nos alojamentos do Corpo de Alunos">
+              <div class="photo-caption">Reencontro nos Alojamentos: revisitando o Corpo de Alunos 30 anos depois.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Linha do Tempo dos Encontros</h2>
+            <span class="section-tag">1987 – 2027</span>
+          </div>
+          <div id="timelineList" class="timeline-list"></div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Galeria Histórica dos Reencontros</h2>
+            <span class="section-tag">CLIQUE PARA AMPLIAR</span>
+          </div>
+          <div class="gallery-grid">
+            <div class="gallery-card">
+              <img src="/assets/media/1987_aula_inaugural_cinema.jpg" alt="Aula Inaugural 1987" data-lightbox="/assets/media/1987_aula_inaugural_cinema.jpg" data-caption="Aula Inaugural no Cinema da EPCAR (1987)">
+              <div class="gallery-caption"><strong>1987 • Cinema da EPCAR</strong>Aula inaugural que deu início à jornada dos Cavaleiros do Ar.</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/1997_encontro_10_anos_tutti.jpg" alt="10 Anos 1997" data-lightbox="/assets/media/1997_encontro_10_anos_tutti.jpg" data-caption="Encontro de 10 Anos (1997) - Tutti Buona Gente">
+              <div class="gallery-caption"><strong>1997 • 10 Anos</strong>Elton Vieira, Marcelo Dias e André Galdino no primeiro grande reencontro.</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/2007_encontro_20_anos_cereja.jpg" alt="20 Anos 2007" data-lightbox="/assets/media/2007_encontro_20_anos_cereja.jpg" data-caption="Encontro de 20 Anos (2007)">
+              <div class="gallery-caption"><strong>2007 • 20 Anos</strong>Registro histórico de Domingos Cereja celebrando duas décadas.</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/encontro_sampa_2011_01.jpg" alt="Sampa 2011" data-lightbox="/assets/media/encontro_sampa_2011_01.jpg" data-caption="Encontro 87 in Sampa - Cantina (19/05/2011)">
+              <div class="gallery-caption"><strong>2011 • Sampa</strong>Integração entre os bichos de 87 e os veteranos de 85.</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/2012_churrasco_coep_25_anos.jpg" alt="25 Anos COEP 2012" data-lightbox="/assets/media/2012_churrasco_coep_25_anos.jpg" data-caption="Churrasco no COEP - 25 Anos (13/10/2012)">
+              <div class="gallery-caption"><strong>2012 • 25 Anos COEP</strong>Turma do Apê com as camisas polo comemorativas do Jubileu de Prata.</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/encontro_sjc_2015_01.jpg" alt="SJC 2015" data-lightbox="/assets/media/encontro_sjc_2015_01.jpg" data-caption="Churrasco em São José dos Campos (Junho/2015)">
+              <div class="gallery-caption"><strong>2015 • CPOR SJC</strong>Grande churrasco em São José dos Campos (Conde, Lalão, Lester).</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/2017_diplomacao_gilberto_santos_01.jpg" alt="Aluno Honorário 2017" data-lightbox="/assets/media/2017_diplomacao_gilberto_santos_01.jpg" data-caption="Diplomação de Gilberto Santos como Aluno Honorário (2017)">
+              <div class="gallery-caption"><strong>2017 • Aluno Honorário</strong>Diplomação solene de Gilberto Santos durante os 30 Anos na EPCAR.</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/1987_turma_d_alunos.jpg" alt="Turma D 1987" data-lightbox="/assets/media/1987_turma_d_alunos.jpg" data-caption="1º Ano EPCAR - Turma D (1987)">
+              <div class="gallery-caption"><strong>1987 • Turma D</strong>Jovens alunos nos primeiros meses de formação em Barbacena.</div>
+            </div>
+            <div class="gallery-card">
+              <img src="/assets/media/2012_foto_oficial_25_anos.jpg" alt="Foto Oficial 25 Anos" data-lightbox="/assets/media/2012_foto_oficial_25_anos.jpg" data-caption="Foto Oficial - 25 Anos de Turma (Outubro/2012)">
+              <div class="gallery-caption"><strong>2012 • Foto Oficial 25 Anos</strong>Registro do Jubileu de Prata da Turma EPCAR 1987.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Crônicas de Caserna &amp; Causos Reais</h2>
+            <span class="section-tag">MEMÓRIAS ESCRITAS</span>
+          </div>
+          <div id="storiesGrid" class="stories-grid"></div>
+        </article>
+      </section>
+
+      <!-- =====================================
+           ABA 4: IN MEMORIAM
+           ===================================== -->
+      <section id="tab-memorial" class="tab-panel">
+        <article class="section-card">
+          <div class="section-header">
+            <h2>In Memoriam</h2>
+            <span class="section-tag">HOMENAGEM SOLENE</span>
+          </div>
+          <div class="quote-banner">
+            “...e nossos irmãos que partiram, mas que de alguma forma continuam conosco, em nossas memórias e corações. A todos, muito obrigado!” — Encontro dos 30 Anos
+          </div>
+
+          <div class="bio-grid" style="margin-bottom:20px;">
+            <div class="bio-card">
+              <div>
+                <span class="bio-badge">HERÓI DA PÁTRIA</span>
+                <h3>Guerson (90/176)</h3>
+                <div class="bio-name">Asp. Av. André Fernandes Guerson</div>
+              </div>
+              <p class="bio-text">Formado pela AFA em dez/1993. Faleceu em 02/06/1994 em missão de ataque ao solo no CATRE (Natal/RN) em T-27 Tucano. Ordem do Mérito Aeronáutico Post-Mortem.</p>
+            </div>
+            <div class="bio-card">
+              <div>
+                <span class="bio-badge">HERÓI DA PÁTRIA</span>
+                <h3>Rueda (90/146)</h3>
+                <div class="bio-name">Asp. Av. Sérgio Rueda Ogando</div>
+              </div>
+              <p class="bio-text">Aspirante Aviador da Turma Pégasus. Partiu em 02/06/1994 em instrução aérea de combate em Pureza/RN. Ordem do Mérito Aeronáutico Post-Mortem.</p>
+            </div>
+            <div class="bio-card">
+              <div>
+                <span class="bio-badge">MISSÃO AMAZÔNICA</span>
+                <h3>Bassalo (90/187)</h3>
+                <div class="bio-name">Ten. Av. Lauro César de Moraes Braga Bassalo</div>
+              </div>
+              <p class="bio-text">Faleceu em maio de 1996 em missão aérea na Amazônia (Macapá/AP) em operações de resgate na selva. Ordem do Mérito Aeronáutico.</p>
+            </div>
+            <div class="bio-card">
+              <div>
+                <span class="bio-badge">OFICIAL SUPERIOR</span>
+                <h3>Wong (87/074)</h3>
+                <div class="bio-name">Ten-Cel Av. Wilson Thein de Souza Wong</div>
+              </div>
+              <p class="bio-text">Referência de retidão e coleguismo na AFA e no VII COMAR. Eternizado pela turma com o carinhoso apelido de "China".</p>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Cinzel',serif; color:var(--fab-gold); font-size:1.1rem; margin-bottom:12px;">
+            Irmãos Sempre Presentes (<span id="memorialCount">0</span>)
+          </h3>
+          <div id="memorialList" class="members-grid"></div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DETALHES DO INTEGRANTE -->
+  <div id="memberModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="closeMemberModal" class="modal-close" type="button">Fechar</button>
+      <div id="memberModalBody"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX DE IMAGEM -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card lightbox-card">
+      <button id="closeLightbox" class="modal-close" type="button">Fechar</button>
+      <img id="lightboxImg" src="" alt="" class="lightbox-img">
+      <p id="lightboxCaption" style="font-size:0.85rem; color:#cbd5e1;"></p>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
