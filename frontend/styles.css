@@ -889,10 +889,161 @@ html, body {
 }
 
 /* ==========================================
+   COMENTÁRIOS POR CARD & ABA CONSOLIDADA
+   ========================================== */
+.member-card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.comment-card-btn {
+  background: rgba(30, 58, 102, 0.45);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.comment-card-btn:hover {
+  border-color: var(--fab-gold);
+  background: rgba(30, 58, 102, 0.85);
+}
+
+.comment-card-btn.has-comments {
+  border-color: var(--fab-gold);
+  color: var(--fab-gold-light);
+  background: rgba(197, 160, 89, 0.14);
+}
+
+.storage-banner {
+  background: rgba(17, 29, 51, 0.9);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.comments-filters-bar {
+  grid-template-columns: 170px 210px 1fr auto;
+}
+
+.comments-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.comment-member-link {
+  background: transparent;
+  border: none;
+  color: var(--fab-gold);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.comment-member-link:hover {
+  text-decoration: underline;
+}
+
+.comment-status-pendente {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.comment-status-aplicado {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.comment-item-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.comment-item-msg {
+  font-size: 0.88rem;
+  color: var(--text-main);
+  white-space: pre-wrap;
+}
+
+.comment-item-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comment-form textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.comment-feedback {
+  font-size: 0.82rem;
+  min-height: 18px;
+  color: var(--success);
+}
+
+.comment-feedback.error {
+  color: var(--danger);
+}
+
+/* ==========================================
    RESPONSIVO MOBILE & PRINT
    ========================================== */
 @media (max-width: 960px) {
-  .filters-bar {
+  .filters-bar, .comments-filters-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .members-grid {
@@ -904,7 +1055,7 @@ html, body {
 }
 
 @media (max-width: 768px) {
-  .two-col, .bio-grid, .stories-grid, .gallery-grid, .members-grid, .filters-bar {
+  .two-col, .bio-grid, .stories-grid, .gallery-grid, .members-grid, .filters-bar, .comments-filters-bar {
     grid-template-columns: 1fr;
   }
   .timeline-item {
@@ -921,12 +1072,13 @@ html, body {
     z-index: 50;
     background: rgba(8, 15, 29, 0.96);
     border-top: 1px solid var(--border-gold);
-    padding: 8px 10px;
+    padding: 8px 6px;
     justify-content: space-around;
+    gap: 4px;
   }
   .nav-tab {
-    font-size: 0.76rem;
-    padding: 8px 10px;
+    font-size: 0.72rem;
+    padding: 7px 6px;
   }
 }
 

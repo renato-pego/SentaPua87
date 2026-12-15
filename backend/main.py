@@ -4,12 +4,19 @@
 import hmac
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from .comments_store import (
+    create_comment,
+    export_comments_csv,
+    list_comments,
+    update_comment_status,
+)
 
 from .config import (
     COOKIE_NAME,
@@ -48,6 +55,25 @@ class SyncRequest(BaseModel):
     client_id: str = Field(default="web", min_length=1, max_length=128)
     last_sync: Optional[str] = None
     actions: list[SyncAction] = Field(default_factory=list)
+
+
+class CommentCreateRequest(BaseModel):
+    member_num: str = Field(..., min_length=1, max_length=32)
+    author_name: str = Field(..., min_length=1, max_length=120)
+    category: str = Field(default="Correção de dados", max_length=80)
+    message: str = Field(..., min_length=1, max_length=2000)
+
+    @field_validator("member_num", "author_name", "message")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Campo obrigatório não pode ficar em branco.")
+        return cleaned
+
+
+class CommentStatusRequest(BaseModel):
+    status: Literal["pendente", "aplicado"]
 
 
 @asynccontextmanager
@@ -145,11 +171,31 @@ def auth_session(request: Request) -> dict[str, Any]:
 def sync_data(body: SyncRequest) -> dict[str, Any]:
     """Recebe deltas offline em lote e devolve snapshot atualizado da turma."""
     with get_connection() as conn:
-        raw_actions = [action.model_dump() for action in body.actions]
-        applied = record_sync_actions(conn, body.client_id, raw_actions)
         members = get_all_members(conn)
+        member_by_num = {m["num"]: m for m in members}
+
+        raw_actions = [action.model_dump() for action in body.actions]
+        for action in body.actions:
+            if action.type == "add_comment":
+                p = action.payload or {}
+                m_num = str(p.get("member_num") or "").strip()
+                author = str(p.get("author_name") or "").strip()
+                cat = str(p.get("category") or "Correção de dados").strip()
+                msg = str(p.get("message") or "").strip()
+                if m_num in member_by_num and author and msg:
+                    create_comment(
+                        conn,
+                        member_num=m_num,
+                        member_guerra=member_by_num[m_num]["guerra"],
+                        author_name=author[:120],
+                        category=cat[:80] or "Correção de dados",
+                        message=msg[:2000],
+                    )
+
+        applied = record_sync_actions(conn, body.client_id, raw_actions)
         milestones = get_all_milestones(conn)
         stories = get_all_stories(conn)
+        comments_storage, comments = list_comments(conn)
 
     stats = compute_stats(members)
     return {
@@ -159,8 +205,110 @@ def sync_data(body: SyncRequest) -> dict[str, Any]:
         "members": members,
         "milestones": milestones,
         "stories": stories,
+        "comments": comments,
+        "comments_storage": comments_storage,
         "drive_links": DRIVE_LINKS,
     }
+
+
+@app.get("/api/comments", dependencies=[Depends(require_auth)])
+def get_comments(
+    member_num: Optional[str] = Query(default=None),
+    status: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    q: Optional[str] = Query(default=None),
+) -> dict[str, Any]:
+    """Lista comentários da turma com filtros por integrante, status, categoria ou texto."""
+    with get_connection() as conn:
+        storage, comments = list_comments(conn)
+
+    m_norm = normalize_text(member_num)
+    st_norm = normalize_text(status)
+    cat_norm = normalize_text(category)
+    q_norm = normalize_text(q)
+
+    filtered: list[dict[str, Any]] = []
+    for c in comments:
+        if m_norm and normalize_text(c.get("member_num")) != m_norm:
+            continue
+        if st_norm and st_norm != "all" and normalize_text(c.get("status")) != st_norm:
+            continue
+        if cat_norm and cat_norm != "all" and normalize_text(c.get("category")) != cat_norm:
+            continue
+        if q_norm:
+            hay = normalize_text(
+                " ".join(
+                    str(c.get(k) or "")
+                    for k in ("member_num", "member_guerra", "author_name", "category", "message")
+                )
+            )
+            if q_norm not in hay:
+                continue
+        filtered.append(c)
+
+    return {
+        "count": len(filtered),
+        "storage": storage,
+        "comments": filtered,
+        "server_time_br": now_br_iso(),
+    }
+
+
+@app.post("/api/comments", status_code=201, dependencies=[Depends(require_auth)])
+def post_comment(body: CommentCreateRequest) -> dict[str, Any]:
+    """Registra um novo comentário em um card de integrante."""
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT num, guerra FROM members WHERE num = ?",
+            (body.member_num,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Integrante não encontrado.")
+        storage, comment = create_comment(
+            conn,
+            member_num=row["num"],
+            member_guerra=row["guerra"],
+            author_name=body.author_name,
+            category=body.category,
+            message=body.message,
+        )
+
+    return {
+        "ok": True,
+        "storage": storage,
+        "comment": comment,
+        "server_time_br": now_br_iso(),
+    }
+
+
+@app.patch("/api/comments/{comment_id}", dependencies=[Depends(require_auth)])
+def patch_comment_status(comment_id: int, body: CommentStatusRequest) -> dict[str, Any]:
+    """Atualiza o status do comentário para 'pendente' ou 'aplicado'."""
+    with get_connection() as conn:
+        try:
+            storage, comment = update_comment_status(conn, comment_id, body.status)
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    return {
+        "ok": True,
+        "storage": storage,
+        "comment": comment,
+        "server_time_br": now_br_iso(),
+    }
+
+
+@app.get("/api/comments/export.csv", dependencies=[Depends(require_auth)])
+def download_comments_csv() -> Response:
+    """Exporta todos os comentários em CSV (UTF-8 BOM para abrir direto no Excel)."""
+    with get_connection() as conn:
+        _, comments = list_comments(conn)
+    csv_text = export_comments_csv(comments)
+    return Response(
+        content="\ufeff" + csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="bq87_comentarios_turma.csv"'},
+    )
 
 
 @app.get("/api/members", dependencies=[Depends(require_auth)])

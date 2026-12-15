@@ -1,18 +1,20 @@
-/* App PWA BQ87 — 40 Anos (Offline-First + /api/sync) */
+/* App PWA BQ87 — 40 Anos (Offline-First + /api/sync + Comentários) */
 
 const STORAGE_KEYS = {
   TOKEN: "bq87_token_v1",
   SNAPSHOT: "bq87_snapshot_v1",
   QUEUE: "bq87_sync_queue_v1",
   FAVORITES: "bq87_favorites_v1",
-  CLIENT_ID: "bq87_client_id_v1"
+  CLIENT_ID: "bq87_client_id_v1",
+  AUTHOR_NAME: "bq87_author_name_v1"
 };
 
 const state = {
   snapshot: null,
   favorites: new Set(),
   queue: [],
-  deferredPrompt: null
+  deferredPrompt: null,
+  activeCommentMemberNum: null
 };
 
 function getClientId() {
@@ -39,6 +41,17 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function formatBrDate(isoStr) {
+  if (!isoStr) return "";
+  const clean = String(isoStr).trim();
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(clean)) {
+    const [datePart, timePart] = clean.split("T");
+    const [y, m, d] = datePart.split("-");
+    return `${d}/${m}/${y} ${timePart.slice(0, 5)} BRT`;
+  }
+  return clean;
 }
 
 function loadLocalState() {
@@ -109,6 +122,17 @@ function buildAuthHeaders() {
   return headers;
 }
 
+function getCommentCountMap() {
+  const map = new Map();
+  const comments = (state.snapshot && state.snapshot.comments) || [];
+  comments.forEach((c) => {
+    const num = c.member_num;
+    if (!num) return;
+    map.set(num, (map.get(num) || 0) + 1);
+  });
+  return map;
+}
+
 async function runSync() {
   const syncInfo = document.getElementById("syncInfo");
   if (!navigator.onLine) {
@@ -151,7 +175,7 @@ async function runSync() {
     renderAll();
     const hora = (data.server_time_br || "").slice(11, 16);
     syncInfo.textContent = `Atualizado ${hora} BRT`;
-  } catch (err) {
+  } catch {
     if (state.snapshot) {
       syncInfo.textContent = "Usando cache local";
     } else {
@@ -168,6 +192,10 @@ function renderAll() {
   renderTimeline(state.snapshot.milestones || []);
   renderStories(state.snapshot.stories || []);
   renderMemorial(state.snapshot.members || []);
+  renderCommentsTab();
+  if (state.activeCommentMemberNum && !document.getElementById("commentModal").classList.contains("hidden")) {
+    renderMemberCommentsList(state.activeCommentMemberNum);
+  }
   updateDriveLinks(state.snapshot.drive_links || {});
 }
 
@@ -273,6 +301,7 @@ function applyMemberFilters() {
   if (!state.snapshot) return;
   const total = (state.snapshot.members || []).length;
   const filtered = getFilteredMembers();
+  const commentCounts = getCommentCountMap();
   document.getElementById("rosterCount").textContent = `Exibindo ${filtered.length} de ${total} integrantes`;
   document.getElementById("favoritesCount").textContent = `${state.favorites.size} favorito(s) salvo(s)`;
 
@@ -302,6 +331,7 @@ function applyMemberFilters() {
 
       const isFav = state.favorites.has(m.num);
       const localTxt = m.localidade || m.local || "";
+      const cCount = commentCounts.get(m.num) || 0;
 
       return `
       <article class="member-card" data-num="${escapeHtml(m.num)}">
@@ -318,7 +348,12 @@ function applyMemberFilters() {
         </div>
         <div class="member-badges">${origBadge}${statusBadge}</div>
         <div class="member-posto">${escapeHtml(m.posto_atual || m.posto || "Cadastro em atualização")}</div>
-        ${localTxt ? `<div class="member-local">📍 ${escapeHtml(localTxt)}</div>` : ""}
+        <div class="member-card-footer">
+          <span class="member-local">${localTxt ? `📍 ${escapeHtml(localTxt)}` : ""}</span>
+          <button type="button" class="comment-card-btn ${cCount > 0 ? "has-comments" : ""}" data-comment-num="${escapeHtml(m.num)}">
+            💬 Comentar (${cCount})
+          </button>
+        </div>
       </article>`;
     })
     .join("");
@@ -344,12 +379,13 @@ function openMemberModal(num) {
   const m = members.find((item) => item.num === num);
   if (!m) return;
 
+  const cCount = getCommentCountMap().get(num) || 0;
   const avatar = m.foto_url
     ? `<img src="${escapeHtml(m.foto_url)}" alt="${escapeHtml(m.guerra)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--fab-gold);">`
     : `<div class="member-initials" style="width:92px;height:92px;font-size:1.5rem;">${escapeHtml((m.guerra || "??").slice(0, 2).toUpperCase())}</div>`;
 
   const socialBtn = m.linkedin
-    ? `<a href="${escapeHtml(m.linkedin)}" target="_blank" rel="noopener" class="btn-secondary" style="margin-top:12px;">Abrir Perfil Externo</a>`
+    ? `<a href="${escapeHtml(m.linkedin)}" target="_blank" rel="noopener" class="btn-secondary">Abrir Perfil Externo</a>`
     : "";
 
   document.getElementById("memberModalBody").innerHTML = `
@@ -365,10 +401,281 @@ function openMemberModal(num) {
     ${m.posto && m.posto !== m.posto_atual ? `<p style="margin-bottom:10px;"><strong>Função / Cargo:</strong> ${escapeHtml(m.posto)}</p>` : ""}
     ${(m.localidade || m.local) ? `<p style="margin-bottom:10px;"><strong>Localidade:</strong> ${escapeHtml(m.localidade || m.local)}</p>` : ""}
     ${m.destaque ? `<p style="margin-bottom:10px; color:#cbd5e1;"><strong>Destaque:</strong> ${escapeHtml(m.destaque)}</p>` : ""}
-    ${m.resumo_profissional ? `<p style="color:#cbd5e1; background:rgba(8,15,29,0.7); padding:12px; border-radius:8px; border:1px solid var(--border-subtle);">${escapeHtml(m.resumo_profissional)}</p>` : ""}
-    ${socialBtn}
+    ${m.resumo_profissional ? `<p style="color:#cbd5e1; background:rgba(8,15,29,0.7); padding:12px; border-radius:8px; border:1px solid var(--border-subtle); margin-bottom:14px;">${escapeHtml(m.resumo_profissional)}</p>` : ""}
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+      <button type="button" class="btn-primary" id="modalOpenCommentBtn" data-comment-num="${escapeHtml(m.num)}">
+        💬 Comentar / Ver Comentários (${cCount})
+      </button>
+      ${socialBtn}
+    </div>
   `;
   document.getElementById("memberModal").classList.remove("hidden");
+}
+
+function renderCommentItemHtml(c, showMemberHeader = true) {
+  const isAplicado = normalizeText(c.status) === "aplicado";
+  const isOfflinePending = Boolean(c.offline_pending);
+  const statusBadge = isOfflinePending
+    ? `<span class="badge-pill comment-status-pendente">Na fila offline</span>`
+    : `<span class="badge-pill ${isAplicado ? "comment-status-aplicado" : "comment-status-pendente"}">${isAplicado ? "Aplicado" : "Pendente"}</span>`;
+
+  const toggleBtn = !isOfflinePending && c.id
+    ? `<button type="button" class="btn-secondary" data-toggle-comment="${escapeHtml(c.id)}" data-next-status="${isAplicado ? "pendente" : "aplicado"}">${isAplicado ? "Reabrir" : "Marcar como Aplicado"}</button>`
+    : "";
+
+  const issueLink = c.github_issue_url
+    ? `<a href="${escapeHtml(c.github_issue_url)}" target="_blank" rel="noopener" class="btn-secondary">Ver no GitHub #${escapeHtml(c.github_issue_number || c.id)}</a>`
+    : "";
+
+  return `
+    <article class="comment-item">
+      <div class="comment-item-top">
+        <div>
+          ${showMemberHeader ? `<button type="button" class="comment-member-link" data-comment-num="${escapeHtml(c.member_num)}">${escapeHtml(c.member_num)} • ${escapeHtml(c.member_guerra)}</button>` : ""}
+          <div class="comment-item-meta">
+            <span><strong>Autor:</strong> ${escapeHtml(c.author_name)}</span>
+            <span><strong>Categoria:</strong> ${escapeHtml(c.category)}</span>
+            <span>${escapeHtml(formatBrDate(c.created_at))}</span>
+          </div>
+        </div>
+        ${statusBadge}
+      </div>
+      <div class="comment-item-msg">${escapeHtml(c.message)}</div>
+      ${(toggleBtn || issueLink) ? `<div class="comment-item-actions">${toggleBtn}${issueLink}</div>` : ""}
+    </article>`;
+}
+
+function renderMemberCommentsList(num) {
+  const comments = ((state.snapshot && state.snapshot.comments) || []).filter((c) => c.member_num === num);
+  document.getElementById("memberCommentsCount").textContent = String(comments.length);
+  const listEl = document.getElementById("memberCommentsList");
+  if (comments.length === 0) {
+    listEl.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem;">Nenhum comentário nesta ficha ainda. Seja o primeiro a contribuir!</div>`;
+    return;
+  }
+  listEl.innerHTML = comments.map((c) => renderCommentItemHtml(c, false)).join("");
+}
+
+function openCommentModal(num) {
+  const members = (state.snapshot && state.snapshot.members) || [];
+  const m = members.find((item) => item.num === num);
+  if (!m) return;
+
+  state.activeCommentMemberNum = num;
+  document.getElementById("memberModal").classList.add("hidden");
+  document.getElementById("commentModalSub").textContent = `${m.num} • ${m.origem || "BQ"}`;
+  document.getElementById("commentModalTitle").textContent = `${m.guerra}${m.nome ? ` — ${m.nome}` : ""}`;
+  document.getElementById("commentAuthor").value = localStorage.getItem(STORAGE_KEYS.AUTHOR_NAME) || "";
+  document.getElementById("commentMessage").value = "";
+  const fb = document.getElementById("commentFeedback");
+  fb.textContent = "";
+  fb.classList.remove("error");
+
+  renderMemberCommentsList(num);
+  document.getElementById("commentModal").classList.remove("hidden");
+}
+
+function renderCommentsTab() {
+  const comments = (state.snapshot && state.snapshot.comments) || [];
+  document.getElementById("navCommentsCount").textContent = String(comments.length);
+
+  const storageBadge = document.getElementById("commentsStorageBadge");
+  if (storageBadge) {
+    const mode = state.snapshot && state.snapshot.comments_storage;
+    if (mode === "github") {
+      storageBadge.textContent = "✅ Persistência permanente ativa (GitHub)";
+    } else if (mode === "sqlite") {
+      storageBadge.textContent = "Banco SQLite local (configure GITHUB_TOKEN no Render)";
+    } else {
+      storageBadge.textContent = "Cache Local";
+    }
+  }
+
+  const statusFilter = document.getElementById("filterCommentStatus").value;
+  const catFilter = document.getElementById("filterCommentCategory").value;
+  const qFilter = normalizeText(document.getElementById("searchComments").value);
+
+  const filtered = comments.filter((c) => {
+    if (statusFilter !== "all" && normalizeText(c.status) !== statusFilter) return false;
+    if (catFilter !== "all" && normalizeText(c.category) !== normalizeText(catFilter)) return false;
+    if (qFilter) {
+      const hay = normalizeText(`${c.member_num} ${c.member_guerra} ${c.author_name} ${c.category} ${c.message}`);
+      if (!hay.includes(qFilter)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("commentsSummaryCount").textContent =
+    `Exibindo ${filtered.length} de ${comments.length} comentário(s) registrado(s)`;
+
+  const feed = document.getElementById("commentsFeed");
+  if (filtered.length === 0) {
+    feed.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);">Nenhum comentário encontrado. Use o botão 💬 Comentar em qualquer card do Almanaque ou Memorial!</div>`;
+    return;
+  }
+  feed.innerHTML = filtered.map((c) => renderCommentItemHtml(c, true)).join("");
+}
+
+async function submitNewComment(event) {
+  event.preventDefault();
+  const num = state.activeCommentMemberNum;
+  if (!num) return;
+
+  const author = document.getElementById("commentAuthor").value.trim();
+  const category = document.getElementById("commentCategory").value;
+  const message = document.getElementById("commentMessage").value.trim();
+  const fb = document.getElementById("commentFeedback");
+  const btn = document.getElementById("submitCommentBtn");
+
+  fb.classList.remove("error");
+  if (!author || !message) {
+    fb.textContent = "Informe seu nome e o comentário antes de enviar.";
+    fb.classList.add("error");
+    return;
+  }
+
+  localStorage.setItem(STORAGE_KEYS.AUTHOR_NAME, author);
+  const members = (state.snapshot && state.snapshot.members) || [];
+  const member = members.find((item) => item.num === num);
+  const guerra = member ? member.guerra : num;
+
+  if (!navigator.onLine) {
+    const optimistic = {
+      id: Date.now(),
+      member_num: num,
+      member_guerra: guerra,
+      author_name: author,
+      category,
+      message,
+      status: "pendente",
+      created_at: new Date().toISOString(),
+      offline_pending: true
+    };
+    state.queue.push({
+      type: "add_comment",
+      payload: { member_num: num, author_name: author, category, message }
+    });
+    saveQueue();
+    state.snapshot.comments = [optimistic, ...((state.snapshot && state.snapshot.comments) || [])];
+    saveSnapshot(state.snapshot);
+    document.getElementById("commentMessage").value = "";
+    fb.textContent = "Salvo na fila offline! Será enviado ao reconectar.";
+    renderAll();
+    return;
+  }
+
+  btn.disabled = true;
+  fb.textContent = "Enviando comentário...";
+  try {
+    const res = await fetch("/api/comments", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: buildAuthHeaders(),
+      body: JSON.stringify({
+        member_num: num,
+        author_name: author,
+        category,
+        message
+      })
+    });
+    if (res.status === 401) {
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      showGate("Sessão expirada. Informe o PIN novamente.");
+      return;
+    }
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || `Erro HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    state.snapshot.comments = [data.comment, ...((state.snapshot && state.snapshot.comments) || [])];
+    if (data.storage) state.snapshot.comments_storage = data.storage;
+    saveSnapshot(state.snapshot);
+    document.getElementById("commentMessage").value = "";
+    fb.textContent = "Comentário registrado com sucesso! Obrigado pela colaboração.";
+    renderAll();
+  } catch (err) {
+    fb.textContent = err.message || "Falha ao enviar comentário.";
+    fb.classList.add("error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function toggleCommentStatus(commentId, nextStatus) {
+  if (!navigator.onLine) {
+    alert("Conecte-se à internet para atualizar o status do comentário.");
+    return;
+  }
+  try {
+    const res = await fetch(`/api/comments/${commentId}`, {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: buildAuthHeaders(),
+      body: JSON.stringify({ status: nextStatus })
+    });
+    if (res.status === 401) {
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      showGate("Sessão expirada. Informe o PIN novamente.");
+      return;
+    }
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    const list = (state.snapshot && state.snapshot.comments) || [];
+    state.snapshot.comments = list.map((c) => (String(c.id) === String(commentId) ? data.comment : c));
+    saveSnapshot(state.snapshot);
+    renderAll();
+  } catch (err) {
+    alert("Não foi possível atualizar o status do comentário: " + (err.message || "erro de rede"));
+  }
+}
+
+function buildCsvClientSide(comments) {
+  const header = ["ID", "Data_BRT", "Numero", "Nome_Guerra", "Autor", "Categoria", "Status", "Comentario", "Link_GitHub"];
+  const esc = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
+  const lines = [header.join(",")];
+  comments.forEach((c) => {
+    lines.push(
+      [c.id, c.created_at, c.member_num, c.member_guerra, c.author_name, c.category, c.status, c.message, c.github_issue_url]
+        .map(esc)
+        .join(",")
+    );
+  });
+  return "\ufeff" + lines.join("\r\n");
+}
+
+async function exportCommentsCsv() {
+  const triggerDownload = (blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bq87_comentarios_turma.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  if (navigator.onLine) {
+    try {
+      const res = await fetch("/api/comments/export.csv", {
+        credentials: "same-origin",
+        headers: buildAuthHeaders()
+      });
+      if (res.ok) {
+        triggerDownload(await res.blob());
+        return;
+      }
+    } catch {
+      // Cai no fallback local abaixo
+    }
+  }
+
+  const comments = (state.snapshot && state.snapshot.comments) || [];
+  const csvText = buildCsvClientSide(comments);
+  triggerDownload(new Blob([csvText], { type: "text/csv;charset=utf-8;" }));
 }
 
 function renderTimeline(milestones) {
@@ -411,10 +718,12 @@ function renderStories(stories) {
 
 function renderMemorial(members) {
   const list = members.filter((m) => normalizeText(m.status).includes("falecido"));
+  const commentCounts = getCommentCountMap();
   document.getElementById("memorialCount").textContent = String(list.length);
   document.getElementById("memorialList").innerHTML = list
-    .map(
-      (m) => `
+    .map((m) => {
+      const cCount = commentCounts.get(m.num) || 0;
+      return `
       <article class="member-card" data-num="${escapeHtml(m.num)}">
         <div class="member-head">
           <div class="member-initials">${escapeHtml((m.guerra || "??").slice(0, 2).toUpperCase())}</div>
@@ -425,8 +734,14 @@ function renderMemorial(members) {
           </div>
         </div>
         <div class="member-posto">${escapeHtml(m.destaque || m.posto_atual || "Memória eternizada na Turma BQ87 / Pégasus 90")}</div>
-      </article>`
-    )
+        <div class="member-card-footer">
+          <span style="font-size:0.74rem; color:#fca5a5;">In Memoriam</span>
+          <button type="button" class="comment-card-btn ${cCount > 0 ? "has-comments" : ""}" data-comment-num="${escapeHtml(m.num)}">
+            💬 Comentar (${cCount})
+          </button>
+        </div>
+      </article>`;
+    })
     .join("");
 }
 
@@ -491,6 +806,23 @@ function setupEventListeners() {
     applyMemberFilters();
   });
 
+  ["filterCommentStatus", "filterCommentCategory", "searchComments"].forEach((id) => {
+    const el = document.getElementById(id);
+    const evt = el.tagName === "SELECT" ? "change" : "input";
+    el.addEventListener(evt, renderCommentsTab);
+  });
+
+  document.getElementById("clearCommentFiltersBtn").addEventListener("click", () => {
+    document.getElementById("filterCommentStatus").value = "all";
+    document.getElementById("filterCommentCategory").value = "all";
+    document.getElementById("searchComments").value = "";
+    renderCommentsTab();
+  });
+
+  document.getElementById("refreshCommentsBtn").addEventListener("click", runSync);
+  document.getElementById("exportCommentsBtn").addEventListener("click", exportCommentsCsv);
+  document.getElementById("commentForm").addEventListener("submit", submitNewComment);
+
   document.getElementById("syncBtn").addEventListener("click", runSync);
   document.getElementById("printBtn").addEventListener("click", () => window.print());
 
@@ -505,6 +837,20 @@ function setupEventListeners() {
     if (favBtn) {
       e.stopPropagation();
       toggleFavorite(favBtn.dataset.fav);
+      return;
+    }
+
+    const commentBtn = e.target.closest("[data-comment-num]");
+    if (commentBtn) {
+      e.stopPropagation();
+      openCommentModal(commentBtn.dataset.commentNum);
+      return;
+    }
+
+    const toggleBtn = e.target.closest("[data-toggle-comment]");
+    if (toggleBtn) {
+      e.stopPropagation();
+      toggleCommentStatus(toggleBtn.dataset.toggleComment, toggleBtn.dataset.nextStatus);
       return;
     }
 
@@ -525,6 +871,13 @@ function setupEventListeners() {
   });
   document.getElementById("memberModal").addEventListener("click", (e) => {
     if (e.target.id === "memberModal") e.target.classList.add("hidden");
+  });
+
+  document.getElementById("closeCommentModal").addEventListener("click", () => {
+    document.getElementById("commentModal").classList.add("hidden");
+  });
+  document.getElementById("commentModal").addEventListener("click", (e) => {
+    if (e.target.id === "commentModal") e.target.classList.add("hidden");
   });
 
   document.getElementById("closeLightbox").addEventListener("click", () => {
@@ -568,7 +921,6 @@ async function bootstrap() {
 
   const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
 
-  // Offline com snapshot salvo e token local -> abre em 0ms
   if (!navigator.onLine && token && state.snapshot) {
     showApp();
     renderAll();
@@ -576,7 +928,6 @@ async function bootstrap() {
     return;
   }
 
-  // Online ou com cookie ativo -> se houver cache, mostra na hora e sincroniza atrás
   if (token && state.snapshot) {
     showApp();
     renderAll();
@@ -584,7 +935,6 @@ async function bootstrap() {
     return;
   }
 
-  // Verifica se há cookie HttpOnly válido no servidor
   try {
     const res = await fetch("/api/auth/session", {
       credentials: "same-origin",

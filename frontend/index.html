@@ -70,6 +70,7 @@
         <button class="nav-tab" data-tab="tab-almanaque" type="button">Almanaque (240)</button>
         <button class="nav-tab" data-tab="tab-encontros" type="button">Encontros &amp; Crônicas</button>
         <button class="nav-tab" data-tab="tab-memorial" type="button">In Memoriam</button>
+        <button class="nav-tab" data-tab="tab-comentarios" type="button">Comentários (<span id="navCommentsCount">0</span>)</button>
       </nav>
     </header>
 
@@ -421,6 +422,62 @@
         </article>
       </section>
 
+      <!-- =====================================
+           ABA 5: COMENTÁRIOS & SUGESTÕES DA TURMA
+           ===================================== -->
+      <section id="tab-comentarios" class="tab-panel">
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Comentários &amp; Sugestões da Turma</h2>
+            <span id="commentsStorageBadge" class="section-tag">SINCRONIZANDO</span>
+          </div>
+
+          <div class="storage-banner">
+            <p style="font-size:0.86rem; color:#cbd5e1;">
+              Confira aqui todas as sugestões enviadas nos cards para atualizar nomes, apelidos, cidades, profissões ou histórias na base oficial.
+            </p>
+            <div class="drive-actions">
+              <button id="refreshCommentsBtn" class="btn-secondary" type="button">Atualizar</button>
+              <button id="exportCommentsBtn" class="btn-primary" type="button">Exportar CSV</button>
+            </div>
+          </div>
+
+          <div class="filters-bar comments-filters-bar">
+            <select id="filterCommentStatus" class="filter-control" aria-label="Filtrar comentários por status">
+              <option value="all">Todos Status</option>
+              <option value="pendente">Pendentes</option>
+              <option value="aplicado">Aplicados</option>
+            </select>
+
+            <select id="filterCommentCategory" class="filter-control" aria-label="Filtrar comentários por categoria">
+              <option value="all">Todas Categorias</option>
+              <option value="Correção de dados">Correção de dados</option>
+              <option value="Novo apelido">Novo apelido</option>
+              <option value="Cidade / Profissão atual">Cidade / Profissão atual</option>
+              <option value="Foto / Contato">Foto / Contato</option>
+              <option value="História / Lembrança">História / Lembrança</option>
+              <option value="Outro">Outro</option>
+            </select>
+
+            <input
+              id="searchComments"
+              type="text"
+              class="filter-control"
+              placeholder="Buscar por nº, guerra, autor ou texto..."
+              aria-label="Buscar comentários"
+            >
+
+            <button id="clearCommentFiltersBtn" class="btn-secondary" type="button">Limpar</button>
+          </div>
+
+          <div class="roster-summary">
+            <span id="commentsSummaryCount">0 comentário(s) registrado(s)</span>
+          </div>
+
+          <div id="commentsFeed" class="comments-feed"></div>
+        </article>
+      </section>
+
     </main>
   </div>
 
@@ -429,6 +486,53 @@
     <div class="modal-card">
       <button id="closeMemberModal" class="modal-close" type="button">Fechar</button>
       <div id="memberModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE COMENTÁRIOS DO INTEGRANTE -->
+  <div id="commentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="commentModalTitle">
+    <div class="modal-card">
+      <button id="closeCommentModal" class="modal-close" type="button">Fechar</button>
+      <div class="comment-modal-head">
+        <div id="commentModalSub" style="color:var(--fab-gold); font-weight:700; font-size:0.86rem;"></div>
+        <h2 id="commentModalTitle" style="font-family:'Cinzel',serif; color:#fff; font-size:1.25rem; margin-bottom:10px;"></h2>
+      </div>
+
+      <form id="commentForm" class="comment-form">
+        <input
+          id="commentAuthor"
+          type="text"
+          maxlength="120"
+          class="filter-control"
+          placeholder="Seu nome ou nº de turma (ex.: 87/004 Renato)"
+          required
+        >
+        <select id="commentCategory" class="filter-control" aria-label="Categoria do comentário">
+          <option value="Correção de dados">Correção de dados</option>
+          <option value="Novo apelido">Novo apelido</option>
+          <option value="Cidade / Profissão atual">Cidade / Profissão atual</option>
+          <option value="Foto / Contato">Foto / Contato</option>
+          <option value="História / Lembrança">História / Lembrança</option>
+          <option value="Outro">Outro</option>
+        </select>
+        <textarea
+          id="commentMessage"
+          rows="3"
+          maxlength="2000"
+          class="filter-control"
+          placeholder="O que devemos ajustar ou incluir nesta ficha?"
+          required
+        ></textarea>
+        <div id="commentFeedback" class="comment-feedback"></div>
+        <button id="submitCommentBtn" type="submit" class="btn-primary">Enviar Comentário</button>
+      </form>
+
+      <div style="margin-top:18px; border-top:1px solid var(--border-subtle); padding-top:14px;">
+        <h3 style="font-family:'Cinzel',serif; color:var(--fab-gold); font-size:0.98rem; margin-bottom:10px;">
+          Comentários desta ficha (<span id="memberCommentsCount">0</span>)
+        </h3>
+        <div id="memberCommentsList" class="comments-feed"></div>
+      </div>
     </div>
   </div>
 

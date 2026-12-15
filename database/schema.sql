@@ -51,3 +51,18 @@ CREATE TABLE IF NOT EXISTS app_meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS member_comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_num TEXT NOT NULL,
+    member_guerra TEXT NOT NULL,
+    author_name TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'Correção de dados',
+    message TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pendente',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    github_issue_number INTEGER,
+    github_issue_url TEXT DEFAULT ''
+);
+

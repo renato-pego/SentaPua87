@@ -1,4 +1,4 @@
-const CACHE_NAME = "bq87-pwa-v1";
+const CACHE_NAME = "bq87-pwa-v2";
 const SHELL_ASSETS = [
   "/",
   "/styles.css",

@@ -10,5 +10,7 @@ services:
         value: "3.12.7"
       - key: BQ87_PIN
         value: "1987"
+      - key: GITHUB_REPO
+        value: "renato-pego/SentaPua87"
       - key: BQ87_SECRET
         generateValue: true
