@@ -1,8 +1,8 @@
-const CACHE_NAME = "bq87-pwa-v2";
+const CACHE_NAME = "bq87-pwa-v3";
 const SHELL_ASSETS = [
   "/",
-  "/styles.css",
-  "/app.js",
+  "/styles.css?v=3",
+  "/app.js?v=3",
   "/manifest.json",
   "/assets/icons/bolacha.jpg",
   "/assets/icons/icon-192.png",
@@ -63,7 +63,29 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Demais assets públicos e shell: cache-first com atualização em segundo plano
+  // Shell da aplicação: sempre network-first com fallback offline no cache
+  if (
+    url.pathname === "/" ||
+    url.pathname === "/index.html" ||
+    url.pathname === "/styles.css" ||
+    url.pathname === "/app.js" ||
+    url.pathname === "/manifest.json"
+  ) {
+    event.respondWith(
+      fetch(url.href, { cache: "no-cache", credentials: "same-origin" })
+        .then((res) => {
+          if (res.ok && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Demais assets públicos (imagens/ícones): cache-first com atualização em segundo plano
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

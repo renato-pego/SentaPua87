@@ -446,22 +446,22 @@ def _serve_frontend_file(rel_path: str, media_type: str, no_cache: bool = False)
 
 @app.get("/")
 def serve_index() -> FileResponse:
-    return _serve_frontend_file("index.html", "text/html; charset=utf-8")
+    return _serve_frontend_file("index.html", "text/html; charset=utf-8", no_cache=True)
 
 
 @app.get("/styles.css")
 def serve_styles() -> FileResponse:
-    return _serve_frontend_file("styles.css", "text/css; charset=utf-8")
+    return _serve_frontend_file("styles.css", "text/css; charset=utf-8", no_cache=True)
 
 
 @app.get("/app.js")
 def serve_app_js() -> FileResponse:
-    return _serve_frontend_file("app.js", "application/javascript; charset=utf-8")
+    return _serve_frontend_file("app.js", "application/javascript; charset=utf-8", no_cache=True)
 
 
 @app.get("/manifest.json")
 def serve_manifest() -> FileResponse:
-    return _serve_frontend_file("manifest.json", "application/manifest+json; charset=utf-8")
+    return _serve_frontend_file("manifest.json", "application/manifest+json; charset=utf-8", no_cache=True)
 
 
 @app.get("/sw.js")
