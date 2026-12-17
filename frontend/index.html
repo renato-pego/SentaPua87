@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/styles.css?v=4">
 </head>
 <body>
 
@@ -67,7 +67,7 @@
 
       <nav class="nav-tabs" aria-label="Navegação principal">
         <button class="nav-tab active" data-tab="tab-revista" type="button">Revista 40 Anos</button>
-        <button class="nav-tab" data-tab="tab-almanaque" type="button">Almanaque (240)</button>
+        <button class="nav-tab" data-tab="tab-almanaque" type="button">Almanaque (<span id="navAlmanaqueCount">239</span>)</button>
         <button class="nav-tab" data-tab="tab-encontros" type="button">Encontros &amp; Crônicas</button>
         <button class="nav-tab" data-tab="tab-memorial" type="button">In Memoriam</button>
         <button class="nav-tab" data-tab="tab-comentarios" type="button">Comentários (<span id="navCommentsCount">0</span>)</button>
@@ -196,6 +196,123 @@
             </div>
           </div>
         </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Heráldica, Comandantes da EPCAR &amp; Acervo 1993</h2>
+            <span class="section-tag">1987 – 2024</span>
+          </div>
+          <p class="section-subtitle">Das bolachas da BQ87 e da Turma Pégasus 90 aos comandantes históricos da Nascente do Poder Aéreo.</p>
+
+          <div class="heraldry-grid">
+            <div class="heraldry-card">
+              <img src="/assets/icons/bolacha.jpg" alt="Bolacha BQ87 EPCAR 1987" data-lightbox="/assets/icons/bolacha.jpg" data-caption="Bolacha Oficial Cavaleiros do Ar — EPCAR 1987 (BQ87)">
+              <strong>Cavaleiros do Ar • BQ87</strong>
+              <span>Distintivo histórico da Turma de 1987 na EPCAR (Barbacena).</span>
+            </div>
+            <div class="heraldry-card">
+              <img src="/assets/media/bolacha_pegasus_90.png" alt="Bolacha Turma Pégasus 90 AFA 1993" data-lightbox="/assets/media/bolacha_pegasus_90.png" data-caption="Bolacha Oficial da Turma Pégasus 90 (Aspirantado AFA 1993)">
+              <strong>Turma Pégasus • AFA 90/93</strong>
+              <span>Distintivo do Aspirantado 1993 (Turma Ten. Av. Pedro de Lima Mendes).</span>
+            </div>
+            <div class="heraldry-card">
+              <img src="/assets/media/capa_esquadrilha_1993.jpg" alt="Capa Revista Esquadrilha Nº 64 (1993)" data-lightbox="/assets/media/capa_esquadrilha_1993.jpg" data-caption="Capa da Revista Esquadrilha Nº 64 — AFA Aspirantado 1993">
+              <strong>Revista Esquadrilha Nº 64</strong>
+              <span>Edição histórica da formatura na AFA em novembro de 1993.</span>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Cinzel',serif; color:var(--fab-gold); font-size:1.05rem; margin:20px 0 10px;">
+            Comandantes da EPCAR (Formação 1987–1990 &amp; Gestão 87/072)
+          </h3>
+          <div class="cmdt-grid">
+            <div class="cmdt-card">
+              <img src="/assets/media/cmdt_epcar_1986_mario_lott.jpg" alt="Brig. Ar Mário Lott Guimarães" data-lightbox="/assets/media/cmdt_epcar_1986_mario_lott.jpg" data-caption="Brigadeiro do Ar Mário Lott Guimarães — Comandante da EPCAR (1986–1987)">
+              <div class="cmdt-info">
+                <span class="bio-badge">1986 – 1987</span>
+                <strong>Brig. Ar Mário Lott Guimarães</strong>
+                <span>Recebeu os novos alunos do Esquadrão 87 em Barbacena.</span>
+              </div>
+            </div>
+            <div class="cmdt-card">
+              <img src="/assets/media/cmdt_epcar_1987_joao_felipe.jpg" alt="Brig. Ar João Felipe de Lacerda Júnior" data-lightbox="/assets/media/cmdt_epcar_1987_joao_felipe.jpg" data-caption="Brigadeiro do Ar João Felipe de Lacerda Júnior — Comandante da EPCAR (1987–1990)">
+              <div class="cmdt-info">
+                <span class="bio-badge">1987 – 1990</span>
+                <strong>Brig. Ar João Felipe de Lacerda Jr.</strong>
+                <span>Comandante durante toda a formação da BQ87 na EPCAR.</span>
+              </div>
+            </div>
+            <div class="cmdt-card">
+              <img src="/assets/media/cmdt_epcar_2021_daniel_cavalcanti.jpg" alt="Brig. Ar Daniel Cavalcanti de Mendonça" data-lightbox="/assets/media/cmdt_epcar_2021_daniel_cavalcanti.jpg" data-caption="Brigadeiro do Ar Daniel Cavalcanti de Mendonça (87/072) — Comandante da EPCAR (2021–2024)">
+              <div class="cmdt-info">
+                <span class="bio-badge">2021 – 2024 • TURMA 87/072</span>
+                <strong>Brig. Ar Daniel Cavalcanti</strong>
+                <span>Nosso colega 87/072 retornou a Barbacena como Comandante da EPCAR.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col" style="margin-top:16px;">
+            <div class="photo-frame" style="margin-top:0;">
+              <img src="/assets/media/posse_epcar_2021_daniel_01.jpg" alt="Passagem de Comando EPCAR 2021" data-lightbox="/assets/media/posse_epcar_2021_daniel_01.jpg" data-caption="Passagem de Comando da EPCAR (2021) — Brig. Ar Daniel Cavalcanti de Mendonça (87/072)">
+              <div class="photo-caption">Passagem de Comando da EPCAR (2021) — Brig. Ar Daniel Cavalcanti (87/072).</div>
+            </div>
+            <div class="photo-frame" style="margin-top:0;">
+              <img src="/assets/media/posse_epcar_2021_daniel_02.jpg" alt="Solenidade EPCAR 2021" data-lightbox="/assets/media/posse_epcar_2021_daniel_02.jpg" data-caption="Solenidade de posse do Brig. Ar Daniel Cavalcanti no Pátio da EPCAR (2021)">
+              <div class="photo-caption">Solenidade no Pátio da Bandeira em Barbacena (2021).</div>
+            </div>
+          </div>
+
+          <div class="doc-note-box">
+            <strong>📌 Nota Documental — Revista Esquadrilha Nº 64 (AFA 1993):</strong>
+            <p>
+              <strong>Intendência (CFOINT 1993):</strong> Dos 13 aspirantes intendentes registrados na edição de 1993 da AFA, apenas <strong>87/093 Sidnei Otavio Vicente Franco</strong> e <strong>87/133 Fabiano Magalhães Carvalho</strong> pertencem à BQ87; os demais 11 formandos são oriundos de outras turmas e figuram apenas como registro documental daquela formatura.
+            </p>
+            <p>
+              <strong>Forças Aéreas de Nações Amigas:</strong> Os companheiros <strong>90/186 Carlos Alberto Panza Santos</strong>, <strong>90/188 Roberto Fernandez Herrera</strong>, <strong>90/189 Hector Jalil Virhuez</strong> (Bolívia) e <strong>90/190 Bassayi Pesse Egbare</strong> compõem a Turma Pégasus 90 oriundos de forças aéreas de países amigos.
+            </p>
+          </div>
+        </article>
+
+        <article class="section-card">
+          <div class="section-header">
+            <h2>Biblioteca Digital no Google Drive</h2>
+            <span class="section-tag">FONTES &amp; DOCUMENTOS</span>
+          </div>
+          <p class="section-subtitle">Consulte os exemplares digitalizados, extratos históricos e inventários completos preservados na pasta compartilhada.</p>
+          <div class="library-grid">
+            <a id="linkEsquadrilhaPdf" href="https://drive.google.com/file/d/1zRrBXCIXY9uza56mNhW_eeZPH3ycfprE/view" target="_blank" rel="noopener" class="library-card">
+              <span class="bio-badge">PDF • 92 PÁGINAS</span>
+              <strong>Revista Esquadrilha Nº 64 (AFA 1993)</strong>
+              <span>Anuário completo do Aspirantado 93 da Turma Pégasus.</span>
+            </a>
+            <a id="linkRevistaOriginal" href="https://drive.google.com/drive/folders/1djI5K0B_DIb9AJWrmDQk4yQtE3Zv-nXv" target="_blank" rel="noopener" class="library-card">
+              <span class="bio-badge">43 PÁGINAS</span>
+              <strong>Revista Original BQ87 (EPCAR 1989)</strong>
+              <span>Digitalizações originais e versões tratadas da revista de despedida.</span>
+            </a>
+            <a id="linkIncaerPdf" href="https://drive.google.com/file/d/11CNAcAZGVtLHkkvAYjEXb1Knh-fsZ4N7/view" target="_blank" rel="noopener" class="library-card">
+              <span class="bio-badge">INCAER • PDF</span>
+              <strong>Opúsculo Histórico da EPCAR</strong>
+              <span>Publicação do Instituto Histórico-Cultural da Aeronáutica.</span>
+            </a>
+            <a id="linkMsdPdf" href="https://drive.google.com/file/d/13EBw7KwCVxgs-qpu_NCIamdxSSGdGjLW/view" target="_blank" rel="noopener" class="library-card">
+              <span class="bio-badge">ALMANAQUE • PDF</span>
+              <strong>Almanaque MSD 2018 (Extrato BQ87)</strong>
+              <span>Referência nominal e registros de carreira da turma.</span>
+            </a>
+            <a id="linkRevistaAeroPdf" href="https://drive.google.com/file/d/1W3U77AlWL8Wvvov6i0hga0nL9rDqyvpF/view" target="_blank" rel="noopener" class="library-card">
+              <span class="bio-badge">REVISTA • PDF</span>
+              <strong>Revista Aeronáutica Nº 302 (Extrato)</strong>
+              <span>Matéria histórica destacando a formação e liderança em Barbacena.</span>
+            </a>
+            <a id="linkSumarioDoc" href="https://docs.google.com/document/d/1iZnIpZrowMhvJ1msUibI-oUQso3fad-t6hqH5EzVpPM/view" target="_blank" rel="noopener" class="library-card">
+              <span class="bio-badge">ANÁLISE CRUZADA</span>
+              <strong>Sumário Esquadrilha 1993 × Lista 87/90</strong>
+              <span>Relatório completo de conferência, grafias e nota do CFOINT 1993.</span>
+            </a>
+          </div>
+        </article>
       </section>
 
       <!-- =====================================
@@ -205,7 +322,7 @@
         <article class="section-card">
           <div class="section-header">
             <h2>Almanaque dos 40 Anos</h2>
-            <span class="section-tag">240 INTEGRANTES</span>
+            <span id="almanaqueTag" class="section-tag">239 INTEGRANTES • 100% IDENTIFICADOS</span>
           </div>
 
           <div class="filters-bar">
@@ -219,6 +336,7 @@
               <option value="all">Todas Carreiras</option>
               <option value="militar">Oficiais / Forças Armadas</option>
               <option value="civil">Civis</option>
+              <option value="estrangeiro">Nações Amigas (Forças Aéreas Estrangeiras)</option>
               <option value="exterior">Exterior</option>
               <option value="falecido">In Memoriam</option>
               <option value="favoritos">Meus Favoritos</option>
@@ -226,10 +344,11 @@
 
             <select id="filterMeta" class="filter-control" aria-label="Filtrar por atributo">
               <option value="all">Todos os Registros</option>
+              <option value="antes_depois">Antes &amp; Depois (1989 × Atual)</option>
+              <option value="foto_1989">Com Retrato de 1989</option>
+              <option value="foto">Com Retrato (Qualquer)</option>
               <option value="apelido">Com Apelido de Caserna</option>
-              <option value="foto">Com Retrato</option>
               <option value="identificados">Identificados</option>
-              <option value="pendentes">Pendentes de Identificação</option>
             </select>
 
             <input
@@ -545,6 +664,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=3"></script>
+  <script src="/app.js?v=4"></script>
 </body>
 </html>

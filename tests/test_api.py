@@ -53,6 +53,7 @@ def test_protected_routes_require_auth(client: TestClient) -> None:
     assert client.get("/api/members").status_code == 401
     assert client.get("/api/stats").status_code == 401
     assert client.get("/assets/portraits/87_001_alencar.jpg").status_code == 401
+    assert client.get("/assets/portraits_1989/87_001_alencar_1989.jpg").status_code == 401
 
 
 def test_login_invalid_and_valid_pin(client: TestClient) -> None:
@@ -85,13 +86,18 @@ def test_sync_with_bearer_and_cookie_and_records_delta(client: TestClient) -> No
     data = sync_bearer.json()
     assert data["applied_actions"] == 1
     assert "-03:00" in data["server_time_br"]
-    assert len(data["members"]) == 240
-    assert len(data["milestones"]) >= 8
+    assert len(data["members"]) == 239
+    assert len(data["milestones"]) >= 10
     assert len(data["stories"]) >= 6
     assert data["stats"]["falecido"] == 13
-    assert data["stats"]["identificados"] >= 236
+    assert data["stats"]["identificados"] == 239
+    assert data["stats"]["pendentes"] == 0
+    assert data["stats"]["estrangeiro"] == 4
+    assert data["stats"]["com_foto_1989"] >= 115
 
     by_num = {m["num"]: m for m in data["members"]}
+    assert "90/138" not in by_num
+    assert by_num["87/161"]["nome"] == "Gilberto Fernandes dos Santos"
     assert by_num["87/026"]["status"] == "civil"
     assert "in memoriam" not in by_num["87/026"]["posto_atual"].lower()
     assert by_num["87/004"]["apelido"] == "Lalão"
@@ -99,6 +105,7 @@ def test_sync_with_bearer_and_cookie_and_records_delta(client: TestClient) -> No
     assert by_num["87/005"]["nome"] == "Alexandre dos Anjos"
     assert by_num["87/055"]["nome"] == "Ricardo Augusto Tavares Santos"
     assert by_num["87/055"]["foto_url"] == ""
+    assert by_num["87/055"]["foto_1989_url"].startswith("/assets/portraits_1989/")
     assert by_num["87/055"]["linkedin"] == ""
     assert by_num["87/150"]["status"] == "falecido"
     assert by_num["87/036"]["apelido"] == "bananinha"
@@ -107,7 +114,13 @@ def test_sync_with_bearer_and_cookie_and_records_delta(client: TestClient) -> No
     assert by_num["87/098"]["foto_url"] == ""
     assert "policial" not in by_num["87/098"]["posto_atual"].lower()
     assert by_num["87/147"]["nome"] == "Luciano Tavessia"
+    assert by_num["90/147"]["nome"] == "Glauco Fernando Vieira Rossetto"
+    assert by_num["90/157"]["nome"] == "Valdenir de Almeida Valentim"
+    assert by_num["87/046"]["nome"] == "Adriano Guedes de Souza"
     assert by_num["90/187"]["status"] == "falecido"
+    for nacao_num in ("90/186", "90/188", "90/189", "90/190"):
+        assert by_num[nacao_num]["status"] == "estrangeiro"
+        assert by_num[nacao_num]["nome"]
 
     # Verifica gravação do evento na tabela sync_events
     with get_connection() as conn:
@@ -116,12 +129,16 @@ def test_sync_with_bearer_and_cookie_and_records_delta(client: TestClient) -> No
         assert rows[0]["client_id"] == "pytest-bearer"
         assert "-03:00" in rows[0]["created_at"]
 
-    # 2) Via cookie gravado no TestClient + acesso a retrato protegido
+    # 2) Via cookie gravado no TestClient + acesso a retratos protegidos (atual e 1989)
     sync_cookie = client.post("/api/sync", json={"client_id": "pytest-cookie", "actions": []})
     assert sync_cookie.status_code == 200
     portrait_resp = client.get("/assets/portraits/87_001_alencar.jpg")
     assert portrait_resp.status_code == 200
     assert portrait_resp.headers["content-type"].startswith("image/jpeg")
+
+    portrait_1989_resp = client.get("/assets/portraits_1989/87_001_alencar_1989.jpg")
+    assert portrait_1989_resp.status_code == 200
+    assert portrait_1989_resp.headers["content-type"].startswith("image/jpeg")
 
 
 def test_members_search_by_apelido(client: TestClient) -> None:

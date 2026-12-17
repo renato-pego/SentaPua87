@@ -1,13 +1,14 @@
-const CACHE_NAME = "bq87-pwa-v3";
+const CACHE_NAME = "bq87-pwa-v4";
 const SHELL_ASSETS = [
   "/",
-  "/styles.css?v=3",
-  "/app.js?v=3",
+  "/styles.css?v=4",
+  "/app.js?v=4",
   "/manifest.json",
   "/assets/icons/bolacha.jpg",
   "/assets/icons/icon-192.png",
   "/assets/icons/icon-512.png",
   "/assets/icons/favicon.png",
+  "/assets/media/bolacha_pegasus_90.png",
   "/assets/media/frame_20m57s.jpg",
   "/assets/media/frame_06m19s.jpg",
   "/assets/media/frame_26m36s.jpg",
@@ -47,8 +48,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Retratos autenticados: rede primeiro, guarda no cache somente se 200 OK
-  if (url.pathname.startsWith("/assets/portraits/")) {
+  // Retratos autenticados (Atuais e 1989): rede primeiro, guarda no cache somente se 200 OK
+  if (
+    url.pathname.startsWith("/assets/portraits/") ||
+    url.pathname.startsWith("/assets/portraits_1989/")
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {

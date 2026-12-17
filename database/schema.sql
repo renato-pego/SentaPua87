@@ -14,6 +14,10 @@ CREATE TABLE IF NOT EXISTS members (
     resumo_profissional TEXT DEFAULT '',
     linkedin TEXT DEFAULT '',
     foto_url TEXT DEFAULT '',
+    foto_1989_url TEXT DEFAULT '',
+    cidade_origem_1989 TEXT DEFAULT '',
+    data_falecimento TEXT DEFAULT '',
+    local_falecimento TEXT DEFAULT '',
     updated_at TEXT NOT NULL
 );
 

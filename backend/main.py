@@ -342,8 +342,11 @@ def list_members(
             elif status_norm == "militar":
                 if "falecido" in m_status or "militar" not in m_status:
                     continue
+            elif status_norm == "estrangeiro":
+                if "falecido" in m_status or "estrangeiro" not in m_status:
+                    continue
             elif status_norm == "civil":
-                if "falecido" in m_status or "militar" in m_status:
+                if "falecido" in m_status or "militar" in m_status or "estrangeiro" in m_status:
                     continue
             elif status_norm == "falecido":
                 if "falecido" not in m_status:
@@ -356,13 +359,16 @@ def list_members(
         if has_apelido is False and (m.get("apelido") or "").strip():
             continue
 
-        if has_foto is True and not (m.get("foto_url") or "").strip():
+        has_any_photo = bool((m.get("foto_url") or "").strip() or (m.get("foto_1989_url") or "").strip())
+        if has_foto is True and not has_any_photo:
             continue
-        if has_foto is False and (m.get("foto_url") or "").strip():
+        if has_foto is False and has_any_photo:
             continue
 
         if local_norm:
-            loc_haystack = normalize_text(f"{m.get('local', '')} {m.get('localidade', '')}")
+            loc_haystack = normalize_text(
+                f"{m.get('local', '')} {m.get('localidade', '')} {m.get('cidade_origem_1989', '')}"
+            )
             if local_norm not in loc_haystack:
                 continue
 
@@ -379,6 +385,7 @@ def list_members(
                         "posto",
                         "local",
                         "localidade",
+                        "cidade_origem_1989",
                         "destaque",
                         "resumo_profissional",
                     )
@@ -406,10 +413,9 @@ def get_stats() -> dict[str, Any]:
     return stats
 
 
-@app.get("/assets/portraits/{filename}", dependencies=[Depends(require_auth)])
-def get_portrait(filename: str) -> FileResponse:
-    """Serve retratos otimizados somente para sessões autenticadas."""
-    portraits_dir = (FRONTEND_DIR / "assets" / "portraits").resolve()
+def _serve_portrait_from_dir(subdir: str, filename: str) -> FileResponse:
+    """Serve retrato otimizado do diretório especificado com verificação contra path traversal."""
+    portraits_dir = (FRONTEND_DIR / "assets" / subdir).resolve()
     safe_name = Path(filename).name
     if safe_name != filename:
         raise HTTPException(status_code=400, detail="Nome de arquivo inválido.")
@@ -421,6 +427,18 @@ def get_portrait(filename: str) -> FileResponse:
         media_type="image/jpeg",
         headers={"Cache-Control": "private, max-age=86400"},
     )
+
+
+@app.get("/assets/portraits/{filename}", dependencies=[Depends(require_auth)])
+def get_portrait(filename: str) -> FileResponse:
+    """Serve retratos atuais otimizados somente para sessões autenticadas."""
+    return _serve_portrait_from_dir("portraits", filename)
+
+
+@app.get("/assets/portraits_1989/{filename}", dependencies=[Depends(require_auth)])
+def get_portrait_1989(filename: str) -> FileResponse:
+    """Serve retratos históricos de 1989 otimizados somente para sessões autenticadas."""
+    return _serve_portrait_from_dir("portraits_1989", filename)
 
 
 # Arquivos estáticos públicos do shell PWA

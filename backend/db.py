@@ -33,6 +33,7 @@ EXTERIOR_MARKERS = (
     "roma",
     "lisboa",
     "moscou",
+    "bolivia",
     "exterior",
     "internacional",
 )
@@ -67,10 +68,16 @@ def get_connection(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
 
 
 def init_db(db_path: Path | None = None) -> None:
-    """Inicializa as tabelas do banco a partir de database/schema.sql."""
+    """Inicializa as tabelas do banco a partir de database/schema.sql e garante colunas novas."""
     schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
     with get_connection(db_path) as conn:
         conn.executescript(schema_sql)
+        existing_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(members)").fetchall()
+        }
+        for col in ("foto_1989_url", "cidade_origem_1989", "data_falecimento", "local_falecimento"):
+            if col not in existing_cols:
+                conn.execute(f"ALTER TABLE members ADD COLUMN {col} TEXT DEFAULT ''")
 
 
 def get_or_create_secret(conn: sqlite3.Connection) -> str:
@@ -97,7 +104,8 @@ def get_all_members(conn: sqlite3.Connection) -> list[dict[str, Any]]:
         """
         SELECT num, guerra, apelido, nome, origem, status, posto_original,
                posto_atual, posto, local, localidade, destaque,
-               resumo_profissional, linkedin, foto_url, updated_at
+               resumo_profissional, linkedin, foto_url, foto_1989_url,
+               cidade_origem_1989, data_falecimento, local_falecimento, updated_at
         FROM members
         ORDER BY num ASC
         """
@@ -131,7 +139,9 @@ def get_all_stories(conn: sqlite3.Connection) -> list[dict[str, Any]]:
 
 def is_exterior(member: dict[str, Any]) -> bool:
     """Identifica se o integrante possui atuação ou localidade internacional."""
-    combined = normalize_text(f"{member.get('local', '')} {member.get('localidade', '')}")
+    combined = normalize_text(
+        f"{member.get('local', '')} {member.get('localidade', '')} {member.get('cidade_origem_1989', '')}"
+    )
     return any(marker in combined for marker in EXTERIOR_MARKERS)
 
 
@@ -141,6 +151,12 @@ def compute_stats(members: list[dict[str, Any]]) -> dict[str, int]:
     bq = sum(1 for m in members if (m.get("origem") or "").upper() == "BQ")
     pqd = sum(1 for m in members if (m.get("origem") or "").upper() == "PQD")
     falecido = sum(1 for m in members if "falecido" in normalize_text(m.get("status")))
+    estrangeiro = sum(
+        1
+        for m in members
+        if "falecido" not in normalize_text(m.get("status"))
+        and "estrangeiro" in normalize_text(m.get("status"))
+    )
     militar = sum(
         1
         for m in members
@@ -152,9 +168,16 @@ def compute_stats(members: list[dict[str, Any]]) -> dict[str, int]:
         for m in members
         if "falecido" not in normalize_text(m.get("status"))
         and "militar" not in normalize_text(m.get("status"))
+        and "estrangeiro" not in normalize_text(m.get("status"))
     )
     exterior = sum(1 for m in members if is_exterior(m))
     com_foto = sum(1 for m in members if (m.get("foto_url") or "").strip())
+    com_foto_1989 = sum(1 for m in members if (m.get("foto_1989_url") or "").strip())
+    com_foto_qualquer = sum(
+        1
+        for m in members
+        if (m.get("foto_url") or "").strip() or (m.get("foto_1989_url") or "").strip()
+    )
     com_apelido = sum(1 for m in members if (m.get("apelido") or "").strip())
     identificados = sum(1 for m in members if (m.get("nome") or "").strip())
     pendentes = total - identificados
@@ -165,9 +188,12 @@ def compute_stats(members: list[dict[str, Any]]) -> dict[str, int]:
         "pqd": pqd,
         "militar": militar,
         "civil": civil,
+        "estrangeiro": estrangeiro,
         "falecido": falecido,
         "exterior": exterior,
         "com_foto": com_foto,
+        "com_foto_1989": com_foto_1989,
+        "com_foto_qualquer": com_foto_qualquer,
         "com_apelido": com_apelido,
         "identificados": identificados,
         "pendentes": pendentes,

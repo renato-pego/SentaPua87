@@ -76,9 +76,20 @@ def build_icons(icons_dir: Path) -> list[str]:
     return created
 
 
+def optimize_png_rgba(src: Path, dst: Path, max_size: tuple[int, int]) -> int:
+    """Redimensiona mantendo proporção e canal alfa em PNG otimizado."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(src) as img:
+        img = ImageOps.exif_transpose(img).convert("RGBA")
+        img.thumbnail(max_size, Image.Resampling.LANCZOS)
+        img.save(dst, format="PNG", optimize=True)
+    return dst.stat().st_size
+
+
 def build_media(media_dir: Path) -> list[str]:
-    """Copia e otimiza fotos históricas da revista e dos encontros."""
+    """Copia e otimiza fotos históricas da revista, comandantes, bolacha 1993 e encontros."""
     media_dir.mkdir(parents=True, exist_ok=True)
+    fotos_2026_dir = PROJECT_ROOT / "material_drive" / "materiais_web_2026" / "fotos"
     sources: list[tuple[Path, str]] = [
         (PROJECT_ROOT / "material_drive" / "slides_texto" / "frame_20m57s.jpg", "frame_20m57s.jpg"),
         (PROJECT_ROOT / "material_drive" / "slides_texto" / "frame_06m19s.jpg", "frame_06m19s.jpg"),
@@ -87,6 +98,12 @@ def build_media(media_dir: Path) -> list[str]:
         (PROJECT_ROOT / "material_drive" / "Pasta_2_fT8" / "IMG-20171118-WA0117.jpg", "IMG-20171118-WA0117.jpg"),
         (PROJECT_ROOT / "material_drive" / "Pasta_2_fT8" / "IMG-20171118-WA0120.jpg", "IMG-20171118-WA0120.jpg"),
         (PROJECT_ROOT / "material_drive" / "fotos_atuais" / "87_027_lester_abreu_faria.jpg", "87_027_lester_abreu_faria.jpg"),
+        (fotos_2026_dir / "Capa_Revista_Esquadrilha_1993_Pegasus.jpg", "capa_esquadrilha_1993.jpg"),
+        (fotos_2026_dir / "Cmdt_EPCAR_1986-1987_Brig_Mario_Lott_Guimaraes.jpg", "cmdt_epcar_1986_mario_lott.jpg"),
+        (fotos_2026_dir / "Cmdt_EPCAR_1987-1990_Brig_Joao_Felipe_Lacerda_Jr.jpg", "cmdt_epcar_1987_joao_felipe.jpg"),
+        (fotos_2026_dir / "Cmdt_EPCAR_2021-2024_Brig_Daniel_Cavalcanti_Mendonca.jpg", "cmdt_epcar_2021_daniel_cavalcanti.jpg"),
+        (fotos_2026_dir / "Posse_EPCAR_2021_Daniel_CSC_0482.jpg", "posse_epcar_2021_daniel_01.jpg"),
+        (fotos_2026_dir / "Posse_EPCAR_2021_Daniel_CSC_0492.jpg", "posse_epcar_2021_daniel_02.jpg"),
     ]
 
     encontros_dir = PROJECT_ROOT / "material_drive" / "fotos_encontros"
@@ -97,6 +114,14 @@ def build_media(media_dir: Path) -> list[str]:
 
     saved_names: list[str] = []
     missing: list[str] = []
+
+    bolacha_pegasus_src = fotos_2026_dir / "Bolacha_Turma_Pegasus_90_AFA_1993_p90_transparente.png"
+    if bolacha_pegasus_src.is_file():
+        optimize_png_rgba(bolacha_pegasus_src, media_dir / "bolacha_pegasus_90.png", (512, 512))
+        saved_names.append("bolacha_pegasus_90.png")
+    else:
+        missing.append(str(bolacha_pegasus_src))
+
     for src, target_name in sources:
         if not src.is_file():
             missing.append(str(src))
@@ -232,6 +257,18 @@ def get_milestones_seed() -> list[dict]:
             "ordem": 8,
         },
         {
+            "ano": "2021",
+            "badge": "COMANDO DA EPCAR",
+            "titulo": "Brig. Ar Daniel Cavalcanti (87/072) assume o Comando da EPCAR",
+            "descricao": (
+                "Em momento histórico para a Turma de 1987, o Brigadeiro do Ar Daniel Cavalcanti "
+                "de Mendonça (87/072) assumiu o comando da Nascente do Poder Aéreo (2021–2024), "
+                "retornando a Barbacena como Comandante da Escola."
+            ),
+            "foto_url": "/assets/media/posse_epcar_2021_daniel_01.jpg",
+            "ordem": 9,
+        },
+        {
             "ano": "2027",
             "badge": "RUMO AOS 40 ANOS",
             "titulo": "Jubileu de Esmeralda (1987 – 2027)",
@@ -240,7 +277,7 @@ def get_milestones_seed() -> list[dict]:
                 "celebrar quatro décadas de coragem, memória e fraternidade inquebrável."
             ),
             "foto_url": "/assets/media/2012_foto_oficial_25_anos.jpg",
-            "ordem": 9,
+            "ordem": 10,
         },
     ]
 
@@ -358,15 +395,20 @@ def main() -> int:
 
     portraits_dir = APP_DIR / "frontend" / "assets" / "portraits"
     portraits_dir.mkdir(parents=True, exist_ok=True)
+    portraits_1989_dir = APP_DIR / "frontend" / "assets" / "portraits_1989"
+    portraits_1989_dir.mkdir(parents=True, exist_ok=True)
 
     # Limpa retratos antigos antes de reotimizar para evitar sobras obsoletas
     for old_file in portraits_dir.glob("*.jpg"):
+        old_file.unlink()
+    for old_file in portraits_1989_dir.glob("*.jpg"):
         old_file.unlink()
 
     init_db(DATABASE_PATH)
     now_iso = now_br_iso()
 
     portraits_count = 0
+    portraits_1989_count = 0
     prepared_members: list[dict] = []
 
     for m in raw_members:
@@ -383,6 +425,15 @@ def main() -> int:
             optimize_jpeg(src_portrait, dst_portrait, (280, 280), quality=82)
             foto_url = f"/assets/portraits/{out_name}"
             portraits_count += 1
+
+        src_portrait_1989 = resolve_portrait_source(str(m.get("foto_1989", "")))
+        foto_1989_url = ""
+        if src_portrait_1989 is not None:
+            out_name_89 = safe_ascii_filename(src_portrait_1989.name)
+            dst_portrait_89 = portraits_1989_dir / out_name_89
+            optimize_jpeg(src_portrait_1989, dst_portrait_89, (280, 280), quality=80)
+            foto_1989_url = f"/assets/portraits_1989/{out_name_89}"
+            portraits_1989_count += 1
 
         prepared_members.append(
             {
@@ -401,6 +452,10 @@ def main() -> int:
                 "resumo_profissional": str(m.get("resumo_profissional", "")).strip(),
                 "linkedin": str(m.get("linkedin", "")).strip(),
                 "foto_url": foto_url,
+                "foto_1989_url": foto_1989_url,
+                "cidade_origem_1989": str(m.get("cidade_origem_1989") or "").strip(),
+                "data_falecimento": str(m.get("data_falecimento") or "").strip(),
+                "local_falecimento": str(m.get("local_falecimento") or "").strip(),
                 "updated_at": now_iso,
             }
         )
@@ -415,11 +470,13 @@ def main() -> int:
             INSERT INTO members (
                 num, guerra, apelido, nome, origem, status, posto_original,
                 posto_atual, posto, local, localidade, destaque,
-                resumo_profissional, linkedin, foto_url, updated_at
+                resumo_profissional, linkedin, foto_url, foto_1989_url,
+                cidade_origem_1989, data_falecimento, local_falecimento, updated_at
             ) VALUES (
                 :num, :guerra, :apelido, :nome, :origem, :status, :posto_original,
                 :posto_atual, :posto, :local, :localidade, :destaque,
-                :resumo_profissional, :linkedin, :foto_url, :updated_at
+                :resumo_profissional, :linkedin, :foto_url, :foto_1989_url,
+                :cidade_origem_1989, :data_falecimento, :local_falecimento, :updated_at
             )
             """,
             prepared_members,
@@ -454,7 +511,8 @@ def main() -> int:
     print(f"Estatísticas: {json.dumps(stats, ensure_ascii=False)}")
     print(f"Ícones PWA gerados ({len(icons_created)}): {', '.join(icons_created)}")
     print(f"Mídias otimizadas ({len(media_created)} arquivos)")
-    print(f"Retratos otimizados: {portraits_count}")
+    print(f"Retratos atuais otimizados: {portraits_count}")
+    print(f"Retratos 1989 otimizados: {portraits_1989_count}")
     print(f"Tamanho total de app/frontend/assets/: {total_assets_bytes / (1024 * 1024):.2f} MB")
     print(f"Banco SQLite gravado em: {DATABASE_PATH} ({DATABASE_PATH.stat().st_size / 1024:.1f} KB)")
     return 0

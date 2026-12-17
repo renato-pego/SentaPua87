@@ -14,7 +14,8 @@ const state = {
   favorites: new Set(),
   queue: [],
   deferredPrompt: null,
-  activeCommentMemberNum: null
+  activeCommentMemberNum: null,
+  cardEraMode: new Map()
 };
 
 function getClientId() {
@@ -200,13 +201,30 @@ function renderAll() {
 }
 
 function updateDriveLinks(links) {
-  const v = document.getElementById("driveVideoLink");
-  const f = document.getElementById("driveFolderLink");
-  if (v && links.video_30_anos) v.href = links.video_30_anos;
-  if (f && links.pasta_drive) f.href = links.pasta_drive;
+  const mapping = {
+    driveVideoLink: links.video_30_anos,
+    driveFolderLink: links.pasta_drive,
+    linkEsquadrilhaPdf: links.esquadrilha_1993_pdf,
+    linkRevistaOriginal: links.revista_original_folder,
+    linkIncaerPdf: links.opusculo_incaer_epcar_pdf,
+    linkMsdPdf: links.almanaque_msd_2018_pdf,
+    linkRevistaAeroPdf: links.revista_aeronautica_302_pdf,
+    linkSumarioDoc: links.sumario_esquadrilha_1993_doc
+  };
+  Object.entries(mapping).forEach(([elId, href]) => {
+    const el = document.getElementById(elId);
+    if (el && href) el.href = href;
+  });
 }
 
 function renderStats(stats) {
+  const navCount = document.getElementById("navAlmanaqueCount");
+  if (navCount) navCount.textContent = String(stats.total || 0);
+  const tagEl = document.getElementById("almanaqueTag");
+  if (tagEl) {
+    tagEl.textContent = `${stats.total || 0} INTEGRANTES • ${stats.identificados || 0} IDENTIFICADOS`;
+  }
+
   const grid = document.getElementById("kpiGrid");
   if (!grid) return;
   const cards = [
@@ -214,9 +232,9 @@ function renderStats(stats) {
     { val: `${stats.bq || 0} / ${stats.pqd || 0}`, label: "Barbacena / PQD" },
     { val: stats.militar || 0, label: "Oficiais / FFAA" },
     { val: stats.civil || 0, label: "Lideranças Civis" },
-    { val: stats.identificados || 0, label: "Cadastros Completos" },
-    { val: stats.com_foto || 0, label: "Retratos Oficiais" },
-    { val: stats.com_apelido || 0, label: "Apelidos de Caserna" },
+    { val: stats.estrangeiro || 0, label: "Nações Amigas" },
+    { val: stats.com_foto_1989 || 0, label: "Retratos 1989" },
+    { val: stats.com_foto || 0, label: "Retratos Atuais" },
     { val: stats.falecido || 0, label: "In Memoriam" }
   ];
   grid.innerHTML = cards
@@ -237,6 +255,8 @@ function populateLocalidades(members) {
   members.forEach((m) => {
     const loc = (m.local || m.localidade || "").trim();
     if (loc) set.add(loc);
+    const orig = (m.cidade_origem_1989 || "").trim();
+    if (orig) set.add(orig);
   });
   list.innerHTML = [...set]
     .sort((a, b) => a.localeCompare(b, "pt-BR"))
@@ -249,9 +269,9 @@ function isExterior(m) {
     "londres", "washington", "pretoria", "milao", "munique", "barcelona",
     "pequim", "franca", "canada", "eua", "estados unidos", "alemanha",
     "espanha", "italia", "reino unido", "china", "vale do loire", "roma",
-    "lisboa", "moscou", "exterior", "internacional"
+    "lisboa", "moscou", "bolivia", "exterior", "internacional"
   ];
-  const txt = normalizeText(`${m.local || ""} ${m.localidade || ""}`);
+  const txt = normalizeText(`${m.local || ""} ${m.localidade || ""} ${m.cidade_origem_1989 || ""}`);
   return markers.some((mk) => txt.includes(mk));
 }
 
@@ -268,18 +288,20 @@ function getFilteredMembers() {
 
     const st = normalizeText(m.status);
     if (status === "militar" && (st.includes("falecido") || !st.includes("militar"))) return false;
-    if (status === "civil" && (st.includes("falecido") || st.includes("militar"))) return false;
+    if (status === "estrangeiro" && (st.includes("falecido") || !st.includes("estrangeiro"))) return false;
+    if (status === "civil" && (st.includes("falecido") || st.includes("militar") || st.includes("estrangeiro"))) return false;
     if (status === "falecido" && !st.includes("falecido")) return false;
     if (status === "exterior" && !isExterior(m)) return false;
     if (status === "favoritos" && !state.favorites.has(m.num)) return false;
 
+    if (meta === "antes_depois" && !(m.foto_url && m.foto_1989_url)) return false;
+    if (meta === "foto_1989" && !(m.foto_1989_url || "").trim()) return false;
+    if (meta === "foto" && !((m.foto_url || "").trim() || (m.foto_1989_url || "").trim())) return false;
     if (meta === "apelido" && !(m.apelido || "").trim()) return false;
-    if (meta === "foto" && !(m.foto_url || "").trim()) return false;
     if (meta === "identificados" && !(m.nome || "").trim()) return false;
-    if (meta === "pendentes" && (m.nome || "").trim()) return false;
 
     if (localQuery) {
-      const locHay = normalizeText(`${m.local || ""} ${m.localidade || ""}`);
+      const locHay = normalizeText(`${m.local || ""} ${m.localidade || ""} ${m.cidade_origem_1989 || ""}`);
       if (!locHay.includes(localQuery)) return false;
     }
 
@@ -287,7 +309,8 @@ function getFilteredMembers() {
       const haystack = normalizeText(
         [
           m.num, m.guerra, m.apelido, m.nome, m.posto_atual,
-          m.posto, m.local, m.localidade, m.destaque, m.resumo_profissional
+          m.posto, m.local, m.localidade, m.cidade_origem_1989,
+          m.destaque, m.resumo_profissional
         ].join(" ")
       );
       if (!haystack.includes(query)) return false;
@@ -314,23 +337,41 @@ function applyMemberFilters() {
   grid.innerHTML = filtered
     .map((m) => {
       const initials = escapeHtml((m.guerra || "??").slice(0, 2).toUpperCase());
-      const avatar = m.foto_url
-        ? `<img src="${escapeHtml(m.foto_url)}" alt="${escapeHtml(m.guerra)}" class="member-avatar" loading="lazy">`
-        : `<div class="member-initials">${initials}</div>`;
+      const hasAtual = Boolean((m.foto_url || "").trim());
+      const has1989 = Boolean((m.foto_1989_url || "").trim());
+      const hasBoth = hasAtual && has1989;
+      const mode = hasBoth ? (state.cardEraMode.get(m.num) || "atual") : (hasAtual ? "atual" : "1989");
+      const chosenUrl = mode === "1989" ? m.foto_1989_url : (m.foto_url || m.foto_1989_url);
+
+      let avatar = `<div class="member-initials">${initials}</div>`;
+      if (chosenUrl) {
+        const is1989 = mode === "1989" || (!hasAtual && has1989);
+        avatar = `
+          <div class="avatar-wrap">
+            <img src="${escapeHtml(chosenUrl)}" alt="${escapeHtml(m.guerra)}" class="member-avatar" loading="lazy">
+            <span class="avatar-era-pill ${is1989 ? "era-1989" : "era-atual"}">${is1989 ? "1989" : "Atual"}</span>
+          </div>`;
+      }
+
       const apelidoHtml = m.apelido
         ? `<span class="member-apelido">“${escapeHtml(m.apelido)}”</span>`
         : "";
       const st = normalizeText(m.status);
       let statusBadge = `<span class="badge-pill badge-civil">Civil</span>`;
       if (st.includes("falecido")) statusBadge = `<span class="badge-pill badge-falecido">In Memoriam</span>`;
+      else if (st.includes("estrangeiro")) statusBadge = `<span class="badge-pill badge-estrangeiro">Nação Amiga</span>`;
       else if (st.includes("militar")) statusBadge = `<span class="badge-pill badge-militar">Militar</span>`;
 
       const origBadge = (m.origem || "").toUpperCase() === "PQD"
         ? `<span class="badge-pill badge-pqd">PQD</span>`
         : `<span class="badge-pill badge-bq">BQ</span>`;
 
+      const toggleEraBtn = hasBoth
+        ? `<button type="button" class="photo-toggle-btn" data-toggle-era="${escapeHtml(m.num)}" title="Alternar foto 1989 / Atual">1989 ↔ Atual</button>`
+        : "";
+
       const isFav = state.favorites.has(m.num);
-      const localTxt = m.localidade || m.local || "";
+      const localTxt = m.localidade || m.local || (m.cidade_origem_1989 ? `1989: ${m.cidade_origem_1989}` : "");
       const cCount = commentCounts.get(m.num) || 0;
 
       return `
@@ -346,7 +387,7 @@ function applyMemberFilters() {
             <div class="member-nome">${m.nome ? escapeHtml(m.nome) : '<span style="color:#64748b;font-style:italic;">A complementar</span>'}</div>
           </div>
         </div>
-        <div class="member-badges">${origBadge}${statusBadge}</div>
+        <div class="member-badges">${origBadge}${statusBadge}${toggleEraBtn}</div>
         <div class="member-posto">${escapeHtml(m.posto_atual || m.posto || "Cadastro em atualização")}</div>
         <div class="member-card-footer">
           <span class="member-local">${localTxt ? `📍 ${escapeHtml(localTxt)}` : ""}</span>
@@ -380,26 +421,52 @@ function openMemberModal(num) {
   if (!m) return;
 
   const cCount = getCommentCountMap().get(num) || 0;
-  const avatar = m.foto_url
-    ? `<img src="${escapeHtml(m.foto_url)}" alt="${escapeHtml(m.guerra)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--fab-gold);">`
-    : `<div class="member-initials" style="width:92px;height:92px;font-size:1.5rem;">${escapeHtml((m.guerra || "??").slice(0, 2).toUpperCase())}</div>`;
+  const hasAtual = Boolean((m.foto_url || "").trim());
+  const has1989 = Boolean((m.foto_1989_url || "").trim());
+
+  let portraitBlock = "";
+  let headerAvatar = "";
+  if (hasAtual && has1989) {
+    portraitBlock = `
+      <div class="compare-portraits">
+        <div class="compare-portrait-box">
+          <img src="${escapeHtml(m.foto_1989_url)}" alt="${escapeHtml(m.guerra)} (1989)" data-lightbox="${escapeHtml(m.foto_1989_url)}" data-caption="${escapeHtml(m.num + ' ' + m.guerra + ' — Retrato EPCAR 1989')}">
+          <span>EPCAR 1989</span>
+        </div>
+        <div class="compare-portrait-box">
+          <img src="${escapeHtml(m.foto_url)}" alt="${escapeHtml(m.guerra)} (Atual)" data-lightbox="${escapeHtml(m.foto_url)}" data-caption="${escapeHtml(m.num + ' ' + m.guerra + ' — Registro Atual')}">
+          <span>Registro Atual</span>
+        </div>
+      </div>`;
+  } else {
+    const singleUrl = m.foto_url || m.foto_1989_url;
+    const singleLabel = m.foto_url ? "Registro Atual" : "Retrato EPCAR 1989";
+    headerAvatar = singleUrl
+      ? `<img src="${escapeHtml(singleUrl)}" alt="${escapeHtml(m.guerra)}" data-lightbox="${escapeHtml(singleUrl)}" data-caption="${escapeHtml(m.num + ' ' + m.guerra + ' — ' + singleLabel)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--fab-gold);cursor:zoom-in;">`
+      : `<div class="member-initials" style="width:92px;height:92px;font-size:1.5rem;">${escapeHtml((m.guerra || "??").slice(0, 2).toUpperCase())}</div>`;
+  }
 
   const socialBtn = m.linkedin
     ? `<a href="${escapeHtml(m.linkedin)}" target="_blank" rel="noopener" class="btn-secondary">Abrir Perfil Externo</a>`
     : "";
 
+  const falecInfo = [m.data_falecimento, m.local_falecimento].filter(Boolean).join(" • ");
+
   document.getElementById("memberModalBody").innerHTML = `
-    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
-      ${avatar}
+    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+      ${headerAvatar}
       <div>
         <div style="color:var(--fab-gold); font-weight:700; font-size:0.9rem;">${escapeHtml(m.num)} • ${escapeHtml(m.origem)}</div>
         <h2 id="modalTitle" style="font-family:'Cinzel',serif; color:#fff;">${escapeHtml(m.guerra)} ${m.apelido ? `<span style="color:var(--fab-gold-light); font-style:italic; font-size:1rem;">(“${escapeHtml(m.apelido)}”)</span>` : ""}</h2>
         <div style="color:var(--fab-gold-light); font-weight:600;">${escapeHtml(m.nome || "Nome completo em apuração")}</div>
       </div>
     </div>
+    ${portraitBlock}
     <p style="margin-bottom:10px;"><strong>Situação / Carreira:</strong> ${escapeHtml(m.posto_atual || m.posto || m.status)}</p>
     ${m.posto && m.posto !== m.posto_atual ? `<p style="margin-bottom:10px;"><strong>Função / Cargo:</strong> ${escapeHtml(m.posto)}</p>` : ""}
-    ${(m.localidade || m.local) ? `<p style="margin-bottom:10px;"><strong>Localidade:</strong> ${escapeHtml(m.localidade || m.local)}</p>` : ""}
+    ${(m.localidade || m.local) ? `<p style="margin-bottom:10px;"><strong>Localidade atual:</strong> ${escapeHtml(m.localidade || m.local)}</p>` : ""}
+    ${m.cidade_origem_1989 ? `<p style="margin-bottom:10px;"><strong>Origem (1989):</strong> ${escapeHtml(m.cidade_origem_1989)}</p>` : ""}
+    ${falecInfo ? `<p style="margin-bottom:10px; color:#fca5a5;"><strong>Falecimento:</strong> ${escapeHtml(falecInfo)}</p>` : ""}
     ${m.destaque ? `<p style="margin-bottom:10px; color:#cbd5e1;"><strong>Destaque:</strong> ${escapeHtml(m.destaque)}</p>` : ""}
     ${m.resumo_profissional ? `<p style="color:#cbd5e1; background:rgba(8,15,29,0.7); padding:12px; border-radius:8px; border:1px solid var(--border-subtle); margin-bottom:14px;">${escapeHtml(m.resumo_profissional)}</p>` : ""}
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
@@ -723,10 +790,15 @@ function renderMemorial(members) {
   document.getElementById("memorialList").innerHTML = list
     .map((m) => {
       const cCount = commentCounts.get(m.num) || 0;
+      const photoUrl = m.foto_url || m.foto_1989_url;
+      const avatar = photoUrl
+        ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(m.guerra)}" class="member-avatar" loading="lazy">`
+        : `<div class="member-initials">${escapeHtml((m.guerra || "??").slice(0, 2).toUpperCase())}</div>`;
+      const falecTxt = [m.data_falecimento, m.local_falecimento].filter(Boolean).join(" • ") || "In Memoriam";
       return `
       <article class="member-card" data-num="${escapeHtml(m.num)}">
         <div class="member-head">
-          <div class="member-initials">${escapeHtml((m.guerra || "??").slice(0, 2).toUpperCase())}</div>
+          ${avatar}
           <div>
             <div class="member-num">${escapeHtml(m.num)} • ${escapeHtml(m.origem)}</div>
             <div class="member-guerra">${escapeHtml(m.guerra)}</div>
@@ -735,7 +807,7 @@ function renderMemorial(members) {
         </div>
         <div class="member-posto">${escapeHtml(m.destaque || m.posto_atual || "Memória eternizada na Turma BQ87 / Pégasus 90")}</div>
         <div class="member-card-footer">
-          <span style="font-size:0.74rem; color:#fca5a5;">In Memoriam</span>
+          <span style="font-size:0.74rem; color:#fca5a5;">${escapeHtml(falecTxt)}</span>
           <button type="button" class="comment-card-btn ${cCount > 0 ? "has-comments" : ""}" data-comment-num="${escapeHtml(m.num)}">
             💬 Comentar (${cCount})
           </button>
@@ -833,6 +905,16 @@ function setupEventListeners() {
   });
 
   document.addEventListener("click", (e) => {
+    const eraBtn = e.target.closest("[data-toggle-era]");
+    if (eraBtn) {
+      e.stopPropagation();
+      const num = eraBtn.dataset.toggleEra;
+      const cur = state.cardEraMode.get(num) || "atual";
+      state.cardEraMode.set(num, cur === "1989" ? "atual" : "1989");
+      applyMemberFilters();
+      return;
+    }
+
     const favBtn = e.target.closest("[data-fav]");
     if (favBtn) {
       e.stopPropagation();

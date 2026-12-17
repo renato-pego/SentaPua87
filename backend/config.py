@@ -25,6 +25,13 @@ TOKEN_TTL_SECONDS = 30 * 24 * 3600
 DRIVE_LINKS = {
     "video_30_anos": "https://drive.google.com/file/d/1tPeBz09LqRVqyzZKTYaK0N8zVB0cG94q/view",
     "pasta_drive": "https://drive.google.com/drive/folders/1wfEkVYicYGUfGpf0ElQ8oK3-jiBk31Xj",
+    "esquadrilha_1993_pdf": "https://drive.google.com/file/d/1zRrBXCIXY9uza56mNhW_eeZPH3ycfprE/view",
+    "revista_original_folder": "https://drive.google.com/drive/folders/1djI5K0B_DIb9AJWrmDQk4yQtE3Zv-nXv",
+    "almanaque_msd_2018_pdf": "https://drive.google.com/file/d/13EBw7KwCVxgs-qpu_NCIamdxSSGdGjLW/view",
+    "opusculo_incaer_epcar_pdf": "https://drive.google.com/file/d/11CNAcAZGVtLHkkvAYjEXb1Knh-fsZ4N7/view",
+    "revista_aeronautica_302_pdf": "https://drive.google.com/file/d/1W3U77AlWL8Wvvov6i0hga0nL9rDqyvpF/view",
+    "dossie_editorial_doc": "https://docs.google.com/document/d/17tn0tt-KoYdz0K7ns6QJ5KM3ca-xgIlhTQLoQKUrDgs/view",
+    "sumario_esquadrilha_1993_doc": "https://docs.google.com/document/d/1iZnIpZrowMhvJ1msUibI-oUQso3fad-t6hqH5EzVpPM/view",
 }
 
 
